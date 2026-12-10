@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,sans-serif;margin:0;background:#f3f4f6;color:#222}
+  header{background:#111827;color:#fff;padding:18px;text-align:center}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;font-size:13px;color:#fbbf24}
+  .wrap{max-width:1000px;margin:auto;padding:12px}
+  .barra{margin-bottom:12px}
+  .barra input{width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:14px}
+  button{padding:10px 14px;font-size:14px;border:none;border-radius:6px;cursor:pointer;color:#fff;background:#2563eb}
+  button.gr{background:#16a34a}
+  button.rd{background:#dc2626}
+  button.cz{background:#6b7280}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .item{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.12);display:flex;flex-direction:column}
+  .item img{width:100%;height:150px;object-fit:cover;background:#e5e7eb}
+  .info{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .nome{font-weight:bold;font-size:14px}
+  .preco{font-size:18px;font-weight:bold;color:#222}
+  .qtd{display:flex;align-items:center;gap:6px;margin-top:auto}
+  .qtd button{padding:6px 12px}
+  .qtd span{min-width:24px;text-align:center;font-weight:bold}
+  .carrinho{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid #111827;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .carrinho b{font-size:15px}
+  #cPix{color:#16a34a}
+  #cFrete{font-size:12px;color:#555;max-width:520px}
+  .rodape{text-align:center;padding:18px 12px 130px}
+  .rodape a{font-size:12px;color:#9ca3af;cursor:pointer;text-decoration:underline}
+  .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10;overflow:auto;padding:14px}
+  .modal .caixa{background:#fff;max-width:520px;margin:auto;border-radius:10px;padding:16px}
+  .modal input,.modal select{width:100%;padding:9px;margin:4px 0 10px;border:1px solid #ccc;border-radius:6px;font-size:14px}
+  .modal label{font-size:12px;color:#555}
+  .modal .caixa button{margin:3px 3px 3px 0}
+  .faixa{display:flex;gap:6px;align-items:center;margin:6px 0;font-size:13px}
+  .faixa input{width:90px;margin:0}
+  .modal textarea{width:100%;padding:9px;margin:4px 0 8px;border:1px solid #ccc;border-radius:6px;font-size:12px;font-family:monospace}
+  .msg{font-size:12px;color:#555;margin:6px 0}
+  .resumo{font-size:13px;background:#f9fafb;border-radius:8px;padding:10px;margin-bottom:10px;line-height:1.5}
+  #pedido{display:none}
+  @media print{
+    body{background:#fff}
+    header,#avisoLoja,.wrap,.carrinho,.modal,.rodape{display:none!important}
+    #pedido{display:block!important;padding:10px}
+    #pedido table{width:100%;border-collapse:collapse;font-size:13px}
+    #pedido th,#pedido td{border:1px solid #999;padding:6px;text-align:left}
+    #pedido h2{margin:0 0 6px}
+  }
+
+  /* ---- Garimpo (dentro da Área da loja) ---- */
+  #mGarimpo{z-index:11}
+  #mGarimpo .caixa{max-width:760px}
+  #mGarimpo h4{margin:0 0 6px;font-size:15px}
+  #mGarimpo .gbloco{border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:12px}
+  #mGarimpo .glinha{display:flex;gap:8px;flex-wrap:wrap}
+  #mGarimpo .glinha > div{flex:1;min-width:120px}
+  #mGarimpo button.ml{background:#f59e0b;color:#222}
+  #mGarimpo button.sp{background:#ee4d2d}
+  #mGarimpo .gideias{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  #mGarimpo .gchip{background:#e5e7eb;border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
+  #mGarimpo .gchip:hover{background:#d1d5db}
+  #mGarimpo .gprod{border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-top:8px}
+  #mGarimpo .gtopo{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  #mGarimpo .gnum{font-size:13px;color:#444;margin-top:6px}
+  #mGarimpo .gm{display:inline-block;padding:2px 8px;border-radius:12px;color:#fff;font-size:12px;font-weight:bold}
+  #mGarimpo .gverde{background:#16a34a}
+  #mGarimpo .glaranja{background:#f59e0b}
+  #mGarimpo .gvermelho{background:#dc2626}
+  #mGarimpo .gno{font-size:11px;color:#16a34a;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="tituloLoja"></h1>
+  <p id="subPromo"></p>
+</header>
+
+<div id="avisoLoja" style="display:none;background:#fef3c7;color:#92400e;text-align:center;padding:14px"></div>
+
+<div class="wrap" id="conteudoLoja">
+  <div class="barra">
+    <input id="busca" placeholder="Buscar produto..." oninput="render()">
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="rodape"><a onclick="abrirAdmin()">Área da loja</a></div>
+
+<div class="carrinho" id="barraCarrinho">
+  <div>
+    <div>Itens: <b id="cQtd">0</b></div>
+    <div>Produtos: <b id="cPix">R$ 0,00</b></div>
+    <div id="cFrete"></div>
+  </div>
+  <div>
+    <button class="rd" onclick="limparCarrinho()">Limpar</button>
+    <button class="gr" onclick="abrirPedido()">Finalizar pedido</button>
+  </div>
+</div>
+
+<!-- Janela: área da loja -->
+<div class="modal" id="mAdmin">
+  <div class="caixa">
+    <h3>Área da loja</h3>
+
+    <b>Garimpo de produtos</b><br>
+    <small>Ache produto barato no Mercado Livre ou na Shopee, calcule o lucro e envie para o catálogo. O custo fica só neste aparelho.</small><br>
+    <button class="gr" onclick="abrirGarimpo()">Abrir garimpo</button>
+    <hr>
+
+    <b>Produtos</b><br>
+    <button onclick="document.getElementById('arqProd').click()">Importar produtos (arquivo .json)</button>
+    <input type="file" id="arqProd" accept=".json" style="display:none" onchange="importarProdutos(event)">
+    <hr>
+    <b>Cadastrar produto na mão</b>
+    <label>Nome</label><input id="aNome">
+    <label>Preço de venda (R$)</label><input id="aPreco" type="number" step="0.01">
+    <label>Link da foto (opcional)</label><input id="aFoto" placeholder="https://...">
+    <button class="gr" onclick="addManual()">Adicionar</button>
+    <hr>
+    <b>Editar fotos e itens</b>
+    <div id="listaAdmin"></div>
+    <hr>
+
+    <b>Loja aberta ou fechada, e faixas de desconto</b><br>
+    <small>Estas opções valem para todos os clientes e exigem a senha da loja e o link da planilha configurado.</small>
+    <input id="senhaLoja" type="password" placeholder="Senha da loja">
+    <button class="rd" onclick="salvarEstadoLoja(true)">Marcar loja fechada (só agendamento)</button>
+    <button class="gr" onclick="salvarEstadoLoja(false)">Abrir loja</button>
+    <br><br>
+    <b>Desconto do Pix em faixas</b><br>
+    <small>Valor mínimo do pedido e porcentagem de cada faixa. Deixe em branco para desligar uma faixa.</small>
+    <div class="faixa">A partir de R$ <input id="fMin0" type="number" step="0.01"> desconto <input id="fPct0" type="number" step="0.1" style="width:70px"> %</div>
+    <div class="faixa">A partir de R$ <input id="fMin1" type="number" step="0.01"> desconto <input id="fPct1" type="number" step="0.1" style="width:70px"> %</div>
+    <div class="faixa">A partir de R$ <input id="fMin2" type="number" step="0.01"> desconto <input id="fPct2" type="number" step="0.1" style="width:70px"> %</div>
+    <button class="gr" onclick="salvarFaixas()">Salvar faixas</button>
+    <hr>
+
+    <b>Alterar senha da loja</b><br>
+    <small>A senha atual é a que está no campo de senha acima. A nova precisa ter pelo menos 6 caracteres. Vale para a Área da loja, loja fechada, faixas e produtos.</small>
+    <input id="senhaNova" type="password" placeholder="Senha nova" autocomplete="new-password">
+    <input id="senhaNova2" type="password" placeholder="Repita a senha nova" autocomplete="new-password">
+    <button class="gr" onclick="trocarSenha()">Alterar senha</button>
+    <hr>
+
+    <b>Produtos na planilha do Google</b><br>
+    <small>Com a planilha configurada, o catálogo mostra os produtos da aba Produtos, e você também pode editar direto lá. Estes botões enviam a lista que está na tela ou trazem a da planilha (exigem a senha acima).</small><br>
+    <button class="gr" onclick="enviarProdutosPlanilha()">Enviar produtos para a planilha</button>
+    <button onclick="carregarProdutosPlanilha(true)">Carregar da planilha</button>
+    <hr>
+
+    <button class="gr" onclick="exportarLista()">Exportar lista (para publicar)</button>
+    <button class="rd" onclick="apagarProdutos()">Apagar todos os produtos</button>
+    <button class="cz" onclick="fechar('mAdmin')">Fechar</button>
+  </div>
+</div>
+
+<!-- Janela: garimpo de produtos (dentro da área da loja) -->
+<div class="modal" id="mGarimpo">
+  <div class="caixa">
+    <h3>Garimpo de produtos</h3>
+
+    <div class="gbloco">
+      <h4>1. Buscar produto</h4>
+      <input id="gBusca" placeholder="Ex.: plug adaptador de tomada" onkeydown="if(event.key==='Enter')gAbrirBusca('ml')">
+      <button style="background:#f59e0b;color:#222" onclick="gAbrirBusca('ml')">Buscar no Mercado Livre</button>
+      <button style="background:#ee4d2d" onclick="gAbrirBusca('sp')">Buscar na Shopee</button>
+      <div class="msg">Abre a busca já ordenada pelo menor preço. Escolha o produto, copie o link e volte aqui.</div>
+      <div class="gideias" id="gIdeias"></div>
+    </div>
+
+    <div class="gbloco">
+      <h4>2. Salvar o produto e calcular o lucro</h4>
+      <label>Nome do produto</label><input id="gNome">
+      <div class="glinha">
+        <div><label>Onde achou</label>
+          <select id="gLoja"><option>Mercado Livre</option><option>Shopee</option><option>Outro</option></select></div>
+        <div><label>Link do produto</label><input id="gLink" placeholder="https://..."></div>
+      </div>
+      <label>Imagem do produto (link da imagem ou foto do aparelho)</label>
+      <input id="gFoto" placeholder="https://... link da imagem" oninput="gFotoArquivo='';gMostrarPrev()">
+      <button class="cz" onclick="$('gArqFoto').click()">Escolher foto do aparelho</button>
+      <button class="cz" onclick="gLimparFoto()">Remover imagem</button>
+      <input type="file" id="gArqFoto" accept="image/*" style="display:none" onchange="gLerFoto(event)">
+      <br><img id="gPrev" alt="" style="display:none;width:90px;height:90px;object-fit:cover;border-radius:8px;margin-top:6px;background:#e5e7eb">
+      <div class="msg">No computador, clique com o botão direito na foto do produto e escolha "Copiar endereço da imagem". No celular, segure a foto e copie o link da imagem.</div>
+      <div class="glinha">
+        <div><label>Custo (R$)</label><input id="gCusto" type="number" step="0.01" oninput="gPrevia()"></div>
+        <div><label>Frete por unidade (R$)</label><input id="gFrete" type="number" step="0.01" value="0" oninput="gPrevia()"></div>
+        <div><label>Taxa de venda (%)</label><input id="gTaxa" type="number" step="0.1" value="0" oninput="gPrevia()"></div>
+      </div>
+      <div class="glinha">
+        <div><label>Preço de venda (R$)</label><input id="gVenda" type="number" step="0.01" oninput="gPrevia()"></div>
+        <div><label>Margem que você quer (%)</label><input id="gAlvo" type="number" step="1" value="40"></div>
+      </div>
+      <button class="cz" onclick="gSugerir()">Sugerir preço de venda</button>
+      <div class="gnum" id="gPreviaTxt"></div>
+      <button class="gr" onclick="gSalvar()">Salvar na lista</button>
+      <div class="msg">Taxa: use 0 se vender por Pix ou dinheiro. Se usar maquininha, coloque a taxa dela.</div>
+    </div>
+
+    <div class="gbloco">
+      <h4>3. Minha lista do garimpo</h4>
+      <div class="glinha">
+        <div><input id="gFiltro" placeholder="Filtrar pelo nome..." oninput="gRender()"></div>
+        <div><select id="gOrdem" onchange="gRender()">
+          <option value="margem">Maior margem primeiro</option>
+          <option value="lucro">Maior lucro primeiro</option>
+          <option value="recente">Mais recentes primeiro</option>
+        </select></div>
+      </div>
+      <div class="gnum" id="gResumo"></div>
+      <button class="gr" onclick="gEnviarTodos()">Enviar todos para o catálogo</button>
+      <div id="gLista"></div>
+    </div>
+
+    <div class="gbloco">
+      <h4>4. Backup</h4>
+      <button class="gr" onclick="gExportar()">Exportar backup</button>
+      <button onclick="$('gArq').click()">Importar backup</button>
+      <input type="file" id="gArq" accept=".json" style="display:none" onchange="gImportar(event)">
+      <div class="msg">O custo, o frete e a taxa ficam só neste navegador e no arquivo de backup. O catálogo recebe apenas nome, foto e preço de venda. Exporte o backup de vez em quando.</div>
+    </div>
+
+    <button class="cz" onclick="fechar('mGarimpo')">Voltar para a Área da loja</button>
+  </div>
+</div>
+
+<!-- Janela: senha da área da loja -->
+<div class="modal" id="mLogin">
+  <div class="caixa">
+    <h3>Área da loja</h3>
+    <label>Senha da loja</label>
+    <input id="loginSenha" type="password" autocomplete="off" onkeydown="if(event.key==='Enter')entrarAdmin()">
+    <div class="msg" id="msgLogin"></div>
+    <button class="gr" onclick="entrarAdmin()">Entrar</button>
+    <button class="cz" onclick="fechar('mLogin')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Janela: finalizar pedido -->
+<div class="modal" id="mPedido">
+  <div class="caixa">
+
+    <div id="passo1">
+      <h3>Finalizar pedido</h3>
+      <label>Seu nome</label><input id="cNome">
+      <label>Seu WhatsApp com DDD (obrigatório)</label><input id="cTel" inputmode="numeric">
+      <div id="campoData" style="display:none">
+        <label>Data da entrega (a loja está só com agendamento)</label>
+        <input id="cData" type="date">
+      </div>
+      <label>Forma de pagamento</label>
+      <select id="cPag">
+        <option value="pix">Pix (com desconto)</option>
+        <option value="dinheiro">Dinheiro (com desconto)</option>
+        <option value="cartao">Cartão de crédito (preço cheio)</option>
+      </select>
+      <button class="gr" onclick="irPagamento()">Continuar para o pagamento</button>
+      <button class="cz" onclick="fechar('mPedido')">Cancelar</button>
+    </div>
+
+    <div id="passo2" style="display:none">
+      <h3>Pagamento</h3>
+      <div id="resumoPedido" class="resumo"></div>
+
+      <div id="blocoConcordo">
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#222">
+          <input type="checkbox" id="cConcordo" style="width:auto;margin:3px 0 0"> Conferi meu pedido e concordo com os valores.
+        </label>
+        <button class="gr" onclick="concordo()">Concordo</button>
+        <button class="cz" onclick="mostrarPasso(1)">Voltar</button>
+      </div>
+
+      <div id="blocoPagar" style="display:none">
+        <div id="msgRegistro" class="msg"></div>
+        <div id="areaPix" style="display:none">
+          <b>Pix copia e cola</b>
+          <textarea id="pixCodigo" readonly rows="4"></textarea>
+          <button onclick="copiarPix()">Copiar código Pix</button>
+          <div id="msgPix" class="msg"></div>
+        </div>
+        <div id="areaDinheiro" style="display:none">
+          <label>Troco para quanto? (opcional)</label>
+          <input id="cTroco" type="number" step="0.01">
+          <div class="msg">Pague em dinheiro na entrega ou na retirada.</div>
+        </div>
+        <div id="areaCartao" style="display:none">
+          <button class="gr" onclick="pagarCartao()">Pagar com cartão (Mercado Pago)</button>
+          <div id="msgCartao" class="msg"></div>
+        </div>
+        <hr>
+        <b>Depois, confirme o pedido com a loja:</b><br>
+        <button class="gr" onclick="enviarWhats()">Enviar pelo WhatsApp</button>
+        <button onclick="enviarPlanilha()">Enviar para a loja (planilha)</button>
+        <button class="cz" onclick="gerarPDF()">Gerar PDF</button>
+        <button class="cz" onclick="mostrarPasso(1)">Voltar</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Área que vira o PDF -->
+<div id="pedido"></div>
+
+<script>
+/* ============ CONFIGURE AQUI ============ */
+const LOJA      = "MULTI COISAS";    // nome da loja
+const WHATSAPP  = "5567998956151";   // 55 + DDD + número, só dígitos
+
+/* Pix copia e cola: preencha os três campos para o catálogo gerar o código com o valor do pedido */
+const PIX_CHAVE  = "40806656875";               // sua chave Pix, exatamente como cadastrada (telefone com +55, CPF/CNPJ só números, e-mail ou chave aleatória)
+const PIX_NOME   = "Alex de Brito da Silva";               // nome do recebedor, como aparece no banco
+const PIX_CIDADE = "Dourados";               // cidade do recebedor
+
+/* Cartão de crédito: com a planilha configurada, o link do Mercado Pago é gerado com o valor do pedido.
+   Se preferir, cole aqui um link fixo do Mercado Pago (valor fixo) como alternativa. */
+const LINK_MERCADO_PAGO = "";
+const URL_PLANILHA = "https://script.google.com/macros/s/AKfycbw90Crlz-tuVf4z1w1aYzFlAAPScqOJPuT6LQd7roCogS19Gdiq-KyO7YIvKSDKTZe2uQ/exec";             // link /exec do Google Apps Script
+
+/* Senha da Área da loja.
+   Com a planilha configurada (URL_PLANILHA), a senha é conferida no Google (SENHA_LOJA do código do Google)
+   e fica escondida. SENHA_LOCAL só vale ENQUANTO você não configurou a planilha, e qualquer pessoa que
+   abrir o código do arquivo consegue ler: apague e deixe vazio ("") antes de publicar. */
+const SENHA_LOCAL = "";
+
+const DIA_FECHADO = 6;               // dia que a loja fecha sozinha (0 domingo ... 6 sábado)
+
+/* Frete: abaixo de R$ 50 = R$ 10; de R$ 50 até antes de R$ 100 = R$ 7; a partir de R$ 100 = grátis */
+const FRETE_GRATIS_A_PARTIR = 100;
+const FAIXA_FRETE_MEDIO     = 50;
+const FRETE_MEDIO           = 7;
+const FRETE_BAIXO           = 10;
+const FRETE_SOBRE_VALOR_CHEIO = false; // false: o frete conta o total já com desconto; true: conta o valor cheio
+
+/* Desconto do Pix/dinheiro em faixas (a planilha pode sobrescrever pela Área da loja) */
+let FAIXAS_PIX = [
+  { minimo: 100, pct: 7 },
+  { minimo: 70,  pct: 5 },
+  { minimo: 50,  pct: 3 }
+];
+
+/* Lista embutida: cole aqui o que o botão "Exportar lista" gerar.
+   Se ficar vazia, usa o que estiver salvo no navegador. */
+const PRODUTOS_FIXOS = [];
+/* ======================================== */
+
+function $(id){ return document.getElementById(id); }
+function brl(v){ return "R$ " + Number(v).toFixed(2).replace(".", ","); }
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function abrir(id){ $(id).style.display = "block"; }
+function fechar(id){ $(id).style.display = "none"; }
+
+function lerLocal(){
+  try { return JSON.parse(localStorage.getItem("cat_produtos") || "[]"); } catch(e){ return []; }
+}
+function salvarProdutos(){
+  try { localStorage.setItem("cat_produtos", JSON.stringify(produtos)); } catch(e){}
+}
+
+var produtos = PRODUTOS_FIXOS.length ? PRODUTOS_FIXOS.slice() : lerLocal();
+var carrinho = {};
+var lojaFechadaManual = false;
+
+/* ---------- regras de frete e desconto ---------- */
+function calcFrete(valor){
+  if(valor <= 0) return 0;
+  if(valor >= FRETE_GRATIS_A_PARTIR) return 0;
+  if(valor >= FAIXA_FRETE_MEDIO) return FRETE_MEDIO;
+  return FRETE_BAIXO;
+}
+
+function faixasOrdenadas(){
+  return FAIXAS_PIX.slice().sort(function(a, b){ return b.minimo - a.minimo; });
+}
+
+function pctPix(sub){
+  var f = faixasOrdenadas();
+  for(var i = 0; i < f.length; i++){
+    if(sub >= f[i].minimo) return f[i].pct;
+  }
+  return 0;
+}
+
+function proximaFaixa(sub){
+  var f = faixasOrdenadas().reverse();
+  for(var i = 0; i < f.length; i++){
+    if(sub < f[i].minimo) return f[i];
+  }
+  return null;
+}
+
+function subtotalCheio(){
+  var t = 0;
+  for(var id in carrinho){
+    var p = produtos.find(function(x){ return String(x.id) === String(id); });
+    if(p) t += p.venda * carrinho[id];
+  }
+  return t;
+}
+
+/* ---------- vitrine ---------- */
+function semFoto(){
+  return "data:image/svg+xml;utf8," + encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%' height='100%' fill='#e5e7eb'/><text x='50%' y='50%' font-size='18' fill='#9ca3af' text-anchor='middle'>Sem foto</text></svg>"
+  );
+}
+
+function render(){
+  var f = $("busca").value.toLowerCase();
+  var lista = produtos.filter(function(p){ return String(p.nome).toLowerCase().indexOf(f) !== -1; });
+  var html = "";
+  lista.forEach(function(p){
+    html += '<div class="item">' +
+      '<img src="' + esc(p.foto || semFoto()) + '" alt="' + esc(p.nome) + '" onerror="this.onerror=null;this.src=semFoto()">' +
+      '<div class="info">' +
+        '<div class="nome">' + esc(p.nome) + '</div>' +
+        '<div class="preco">' + brl(p.venda) + '</div>' +
+        '<div class="qtd">' +
+          '<button onclick="mudar(' + Number(p.id) + ',-1)">-</button>' +
+          '<span id="q' + Number(p.id) + '">' + (carrinho[p.id] || 0) + '</span>' +
+          '<button onclick="mudar(' + Number(p.id) + ',1)">+</button>' +
+        '</div>' +
+      '</div></div>';
+  });
+  $("grid").innerHTML = html || "<p style='grid-column:1/-1;text-align:center;color:#888'>Nenhum produto por aqui ainda.</p>";
+  totais();
+}
+
+function mudar(id, d){
+  carrinho[id] = Math.max(0, (carrinho[id] || 0) + d);
+  if(!carrinho[id]) delete carrinho[id];
+  var el = $("q" + id);
+  if(el) el.textContent = carrinho[id] || 0;
+  totais();
+}
+
+function totais(){
+  var qtd = 0;
+  for(var id in carrinho){ qtd += carrinho[id]; }
+  var sub = subtotalCheio();
+  var pct = pctPix(sub);
+  var comDesc = sub * (1 - pct / 100);
+  $("cQtd").textContent = qtd;
+  $("cPix").textContent = brl(pct ? comDesc : sub);
+
+  var msg = "";
+  if(sub > 0){
+    if(pct){ msg += "Desconto de " + pct + "% no Pix/dinheiro conquistado! "; }
+    var prox = proximaFaixa(sub);
+    if(prox){ msg += "Faltam " + brl(prox.minimo - sub) + " para " + prox.pct + "% de desconto no Pix/dinheiro. "; }
+    var fr = calcFrete(FRETE_SOBRE_VALOR_CHEIO ? sub : comDesc);
+    msg += fr === 0 ? "Frete grátis!" : "Frete " + brl(fr) + ".";
+  }
+  $("cFrete").textContent = msg;
+}
+
+function limparCarrinho(){ carrinho = {}; render(); }
+
+/* ---------- loja aberta, fechada ou só agendamento ---------- */
+function ehDiaFechado(){ return new Date().getDay() === DIA_FECHADO; }
+function soAgendamento(){ return lojaFechadaManual && !ehDiaFechado(); }
+
+function aplicarEstadoLoja(){
+  var aviso = $("avisoLoja");
+  var wrap = $("conteudoLoja");
+  var barra = $("barraCarrinho");
+  if(ehDiaFechado()){
+    aviso.style.display = "block";
+    aviso.innerHTML = "<h2 style='margin:0'>Loja fechada hoje</h2><p style='margin:6px 0 0'>Voltamos amanhã. Obrigado pela visita!</p>";
+    wrap.style.display = "none";
+    barra.style.display = "none";
+    return;
+  }
+  wrap.style.display = "block";
+  barra.style.display = "flex";
+  if(soAgendamento()){
+    aviso.style.display = "block";
+    aviso.innerHTML = "<b>Loja fechada hoje.</b> Você pode montar seu pedido e escolher a data da entrega: ele fica como agendamento.";
+  } else {
+    aviso.style.display = "none";
+  }
+}
+
+function lerFaixas(j){
+  if(j && Array.isArray(j.faixas) && j.faixas.length){
+    var novas = j.faixas.filter(function(f){ return f.minimo > 0 && f.pct > 0; });
+    if(novas.length){ FAIXAS_PIX = novas; }
+  }
+}
+
+function carregarEstadoLoja(){
+  aplicarEstadoLoja();
+  if(!URL_PLANILHA) return;
+  fetch(URL_PLANILHA + "?acao=status", { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      lojaFechadaManual = !!j.fechada;
+      lerFaixas(j);
+      aplicarEstadoLoja();
+      totais();
+    })
+    .catch(function(){});
+}
+
+function dataLocalISO(d){
+  var m = String(d.getMonth() + 1).padStart(2, "0");
+  var dia = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + dia;
+}
+
+function dataMinimaEntrega(){
+  var d = new Date();
+  d.setDate(d.getDate() + 1);
+  if(d.getDay() === DIA_FECHADO) d.setDate(d.getDate() + 1);
+  return dataLocalISO(d);
+}
+
+/* ---------- pedido ---------- */
+function abrirPedido(){
+  if(!Object.keys(carrinho).length){ alert("Escolha pelo menos um item."); return; }
+  if(soAgendamento()){
+    $("campoData").style.display = "block";
+    $("cData").min = dataMinimaEntrega();
+  } else {
+    $("campoData").style.display = "none";
+  }
+  mostrarPasso(1);
+  abrir("mPedido");
+}
+
+function mostrarPasso(n){
+  $("passo1").style.display = n === 1 ? "block" : "none";
+  $("passo2").style.display = n === 2 ? "block" : "none";
+}
+
+function dadosPedido(){
+  var nome = $("cNome").value.trim();
+  var tel = $("cTel").value.replace(/\D/g, "");
+  var metodo = $("cPag").value;
+  var comDesconto = metodo !== "cartao";
+  if(!nome){ alert("Informe seu nome."); return null; }
+  if(tel.length < 10){ alert("Informe seu WhatsApp com DDD."); return null; }
+
+  var lista = [], sub = 0;
+  for(var id in carrinho){
+    var p = produtos.find(function(x){ return String(x.id) === String(id); });
+    if(!p) continue;
+    sub += p.venda * carrinho[id];
+    lista.push(carrinho[id] + "x " + p.nome + " (" + brl(p.venda) + ")");
+  }
+
+  var pct = comDesconto ? pctPix(sub) : 0;
+  var desconto = sub * pct / 100;
+  var base = sub - desconto;
+  var frete = calcFrete(FRETE_SOBRE_VALOR_CHEIO ? sub : base);
+
+  var rotulos = { pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão de crédito (Mercado Pago)" };
+  var totalFinal = base + frete;
+  var pagamentoBase = rotulos[metodo];
+  if(metodo === "dinheiro"){
+    var troco = parseFloat($("cTroco").value);
+    if(troco > totalFinal){ pagamentoBase += " (troco para " + brl(troco) + ")"; }
+  }
+
+  var d = {
+    nome: nome,
+    tel: tel,
+    metodo: metodo,
+    comDesconto: comDesconto,
+    pagamentoBase: pagamentoBase,
+    pagamento: pagamentoBase,
+    lista: lista,
+    itens: lista.join(" | "),
+    subtotal: sub,
+    descontoPct: pct,
+    desconto: desconto,
+    frete: frete,
+    totalFinal: totalFinal,
+    agendado: soAgendamento(),
+    dataEntrega: ""
+  };
+
+  if(d.agendado){
+    var v = $("cData").value;
+    if(!v){ alert("Escolha a data da entrega."); return null; }
+    var partes = v.split("-");
+    var dt = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+    if(dt.getDay() === DIA_FECHADO){ alert("Não entregamos nesse dia. Escolha outro."); return null; }
+    if(v < dataMinimaEntrega()){ alert("Escolha uma data a partir de amanhã."); return null; }
+    d.dataEntrega = partes[2] + "/" + partes[1] + "/" + partes[0];
+    d.pagamento = d.pagamento + " - AGENDADO para " + d.dataEntrega;
+  }
+  return d;
+}
+
+/* ---------- passo de pagamento ---------- */
+function irPagamento(){
+  var d = dadosPedido();
+  if(!d) return;
+  $("resumoPedido").innerHTML =
+    "<b>Itens</b><br>" + d.lista.map(esc).join("<br>") +
+    "<hr>Produtos: " + brl(d.subtotal) +
+    (d.descontoPct ? "<br>" + esc(linhaDesconto(d)) : "") +
+    "<br>Frete: " + textoFrete(d.frete) +
+    "<br><b>Total: " + brl(d.totalFinal) + "</b>" +
+    "<br>Pagamento: " + esc(d.pagamentoBase) +
+    (d.agendado ? "<br>Entrega agendada para: " + d.dataEntrega : "");
+  $("cConcordo").checked = false;
+  $("blocoConcordo").style.display = "block";
+  $("blocoPagar").style.display = "none";
+  mostrarPasso(2);
+}
+
+function concordo(){
+  if(!$("cConcordo").checked){ alert("Marque que você conferiu o pedido."); return; }
+  var d = dadosPedido();
+  if(!d) return;
+  $("blocoConcordo").style.display = "none";
+  $("blocoPagar").style.display = "block";
+  $("areaPix").style.display = d.metodo === "pix" ? "block" : "none";
+  $("areaDinheiro").style.display = d.metodo === "dinheiro" ? "block" : "none";
+  $("areaCartao").style.display = d.metodo === "cartao" ? "block" : "none";
+  /* registra o pedido na planilha automaticamente */
+  var msgReg = $("msgRegistro");
+  if(URL_PLANILHA){
+    msgReg.textContent = "Registrando seu pedido na loja...";
+    registrarPedido(d).then(function(ok){
+      msgReg.textContent = ok
+        ? "Pedido registrado na loja."
+        : "Não consegui registrar na planilha. Toque em Enviar pelo WhatsApp ou em Enviar para a loja para tentar de novo.";
+    });
+  } else { msgReg.textContent = ""; }
+  if(d.metodo === "pix"){
+    var codigo = gerarPixPayload(d.totalFinal);
+    if(codigo){
+      $("pixCodigo").style.display = "block";
+      $("pixCodigo").value = codigo;
+      $("msgPix").textContent = "No app do seu banco, escolha Pix > Pix Copia e Cola, cole o código e confira o valor de " + brl(d.totalFinal) + ". Depois toque em Enviar pelo WhatsApp.";
+    } else {
+      $("pixCodigo").style.display = "none";
+      $("msgPix").textContent = "O Pix ainda não está configurado na loja. Toque em Enviar pelo WhatsApp que a loja te passa a chave.";
+    }
+  }
+}
+
+function tlv(id, valor){
+  var v = String(valor);
+  return id + String(v.length).padStart(2, "0") + v;
+}
+
+function crc16(str){
+  var crc = 0xFFFF;
+  for(var i = 0; i < str.length; i++){
+    crc ^= str.charCodeAt(i) << 8;
+    for(var j = 0; j < 8; j++){
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+      crc &= 0xFFFF;
+    }
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+
+function semAcento(s){
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, "").toUpperCase();
+}
+
+function gerarPixPayload(valor){
+  if(!PIX_CHAVE || !PIX_NOME || !PIX_CIDADE) return "";
+  var conta = tlv("00", "BR.GOV.BCB.PIX") + tlv("01", PIX_CHAVE.trim());
+  var p = tlv("00", "01") + tlv("01", "11") + tlv("26", conta) + tlv("52", "0000") + tlv("53", "986") +
+          tlv("54", Number(valor).toFixed(2)) + tlv("58", "BR") +
+          tlv("59", semAcento(PIX_NOME).substring(0, 25)) + tlv("60", semAcento(PIX_CIDADE).substring(0, 15)) +
+          tlv("62", tlv("05", "***")) + "6304";
+  return p + crc16(p);
+}
+
+function copiarPix(){
+  var campo = $("pixCodigo");
+  if(!campo.value){ return; }
+  var ok = function(){ $("msgPix").textContent = "Código copiado! Agora é só colar no app do seu banco."; };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(campo.value).then(ok).catch(function(){ campo.select(); document.execCommand("copy"); ok(); });
+  } else {
+    campo.select(); campo.setSelectionRange(0, 99999); document.execCommand("copy"); ok();
+  }
+}
+
+function linkCartao(url){
+  $("msgCartao").innerHTML = '<a href="' + esc(url) + '" target="_blank" rel="noopener">Toque aqui para abrir o pagamento com cartão</a><br>Depois de pagar, volte e toque em Enviar pelo WhatsApp.';
+}
+
+function cartaoFixo(w){
+  if(w){ try { w.close(); } catch(e){} }
+  if(LINK_MERCADO_PAGO){ linkCartao(LINK_MERCADO_PAGO); }
+  else { $("msgCartao").textContent = "O pagamento por cartão ainda não está configurado. Toque em Enviar pelo WhatsApp que a loja te manda o link."; }
+}
+
+function pagarCartao(){
+  var d = dadosPedido();
+  if(!d) return;
+  if(!URL_PLANILHA){ cartaoFixo(null); return; }
+  var w = window.open("", "_blank");
+  $("msgCartao").textContent = "Gerando o link de pagamento...";
+  fetch(URL_PLANILHA + "?acao=mp&valor=" + d.totalFinal.toFixed(2) + "&titulo=" + encodeURIComponent("Pedido " + LOJA), { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j && j.link){
+        if(w){ w.location.href = j.link; }
+        linkCartao(j.link);
+      } else { cartaoFixo(w); }
+    })
+    .catch(function(){ cartaoFixo(w); });
+}
+
+function textoFrete(fr){ return fr === 0 ? "grátis" : brl(fr); }
+function linhaDesconto(d){
+  return d.descontoPct ? "Desconto Pix/dinheiro (" + d.descontoPct + "%): -" + brl(d.desconto) : "";
+}
+
+function enviarWhats(){
+  if(WHATSAPP.replace(/\D/g, "").replace(/0/g, "").length <= 2){
+    alert("O número de WhatsApp da loja ainda não foi configurado no arquivo.");
+    return;
+  }
+  var d = dadosPedido();
+  if(!d) return;
+  registrarPedido(d);
+  var msg = "Olá! Quero fazer um pedido.\n\nCliente: " + d.nome +
+    "\nWhatsApp: " + d.tel +
+    "\n\nItens:\n- " + d.lista.join("\n- ") +
+    "\n\nPagamento: " + d.pagamento +
+    "\nProdutos: " + brl(d.subtotal);
+  if(d.descontoPct){ msg += "\n" + linhaDesconto(d); }
+  msg += "\nFrete: " + textoFrete(d.frete) + "\nTotal: " + brl(d.totalFinal);
+  window.open("https://wa.me/" + WHATSAPP.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank");
+}
+
+/* Envia o pedido para a planilha. Não repete o mesmo pedido (mesmo cliente, itens, total e pagamento)
+   se ele já foi registrado nos últimos 30 minutos. */
+var pedidoRegistrado = { ass: "", t: 0 };
+
+function assinaturaPedido(d){
+  return [d.tel, d.itens, d.totalFinal.toFixed(2), d.pagamento].join("|");
+}
+
+function registrarPedido(d){
+  if(!URL_PLANILHA) return Promise.resolve(false);
+  var ass = assinaturaPedido(d);
+  if(pedidoRegistrado.ass === ass && Date.now() - pedidoRegistrado.t < 30 * 60 * 1000){
+    return Promise.resolve(true);
+  }
+  var anterior = pedidoRegistrado;
+  pedidoRegistrado = { ass: ass, t: Date.now() };
+  var corpo = new URLSearchParams({
+    nome: d.nome,
+    telefone: d.tel,
+    pagamento: d.pagamento + (d.descontoPct ? " (desconto " + d.descontoPct + "%)" : ""),
+    itens: d.itens,
+    produtos: brl(d.subtotal),
+    desconto: brl(d.desconto),
+    frete: brl(d.frete),
+    total: brl(d.totalFinal)
+  });
+  return fetch(URL_PLANILHA, { method: "POST", mode: "no-cors", body: corpo })
+    .then(function(){ return true; })
+    .catch(function(){ pedidoRegistrado = anterior; return false; });
+}
+
+function enviarPlanilha(){
+  if(!URL_PLANILHA){ alert("Envio para a planilha ainda não configurado."); return; }
+  var d = dadosPedido();
+  if(!d) return;
+  registrarPedido(d).then(function(ok){
+    if(ok){
+      alert("Pedido registrado na loja! Obrigado.");
+      carrinho = {}; fechar("mPedido"); render();
+    } else {
+      alert("Não foi possível enviar. Tente pelo WhatsApp.");
+    }
+  });
+}
+
+function limparTexto(s){ return String(s).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, ""); }
+
+function montarPDF(d){
+  var J = window.jspdf.jsPDF;
+  var doc = new J({ unit: "mm", format: "a4" });
+  var W = 210, ml = 15, dir = W - 15, y = 20;
+  var hoje = new Date().toLocaleDateString("pt-BR");
+
+  function checa(h){ if(y + h > 280){ doc.addPage(); y = 20; } }
+  function negrito(on){ doc.setFont("helvetica", on ? "bold" : "normal"); }
+  function cab(){
+    negrito(true); doc.setFontSize(10);
+    doc.text("Produto", ml, y);
+    doc.text("Qtd", 118, y, { align: "right" });
+    doc.text("Valor unit.", 150, y, { align: "right" });
+    doc.text("Subtotal", dir, y, { align: "right" });
+    doc.line(ml, y + 2, dir, y + 2);
+    y += 8; negrito(false);
+  }
+
+  negrito(true); doc.setFontSize(18);
+  doc.text(limparTexto(LOJA) + " - Pedido", ml, y); y += 9;
+  negrito(false); doc.setFontSize(11);
+  doc.text("Data: " + hoje, ml, y); y += 6;
+  doc.text("Cliente: " + limparTexto(d.nome), ml, y); y += 6;
+  doc.text("WhatsApp: " + d.tel, ml, y); y += 6;
+  if(d.agendado){ negrito(true); doc.text("Entrega agendada para: " + d.dataEntrega, ml, y); negrito(false); y += 6; }
+  y += 4;
+
+  cab(); doc.setFontSize(10);
+  for(var id in carrinho){
+    var p = produtos.find(function(x){ return String(x.id) === String(id); });
+    if(!p) continue;
+    var nomeLinhas = doc.splitTextToSize(limparTexto(p.nome), 90);
+    var h = nomeLinhas.length * 5;
+    if(y + h > 270){ doc.addPage(); y = 20; cab(); doc.setFontSize(10); }
+    doc.text(nomeLinhas, ml, y);
+    doc.text(String(carrinho[id]), 118, y, { align: "right" });
+    doc.text(brl(p.venda), 150, y, { align: "right" });
+    doc.text(brl(p.venda * carrinho[id]), dir, y, { align: "right" });
+    y += h + 2;
+  }
+
+  checa(50);
+  doc.line(ml, y, dir, y); y += 7; doc.setFontSize(11);
+  doc.text("Produtos:", 150, y, { align: "right" }); doc.text(brl(d.subtotal), dir, y, { align: "right" }); y += 6;
+  if(d.descontoPct){
+    doc.text("Desconto Pix/dinheiro (" + d.descontoPct + "%):", 150, y, { align: "right" });
+    doc.text("-" + brl(d.desconto), dir, y, { align: "right" }); y += 6;
+  }
+  doc.text("Frete:", 150, y, { align: "right" }); doc.text(textoFrete(d.frete), dir, y, { align: "right" }); y += 8;
+  negrito(true); doc.setFontSize(14);
+  doc.text("Total:", 150, y, { align: "right" }); doc.text(brl(d.totalFinal), dir, y, { align: "right" }); y += 10;
+
+  negrito(false); doc.setFontSize(11);
+  doc.text("Pagamento: " + limparTexto(d.pagamentoBase), ml, y); y += 6;
+  if(PIX_CHAVE && d.metodo === "pix"){ doc.text("Chave Pix: " + limparTexto(PIX_CHAVE), ml, y); y += 6; }
+  y += 4; doc.setFontSize(9);
+  doc.text("Envie este PDF para o WhatsApp da loja para confirmar o pedido.", ml, y);
+  return doc;
+}
+
+function salvarBlob(blob, nome){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = nome;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+function entregarPDF(doc, nome){
+  var blob = doc.output("blob");
+  var movel = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  try {
+    var arq = new File([blob], nome, { type: "application/pdf" });
+    if(movel && navigator.canShare && navigator.canShare({ files: [arq] })){
+      navigator.share({ files: [arq], title: "Pedido " + LOJA })
+        .catch(function(e){ if(!e || e.name !== "AbortError"){ salvarBlob(blob, nome); } });
+      return;
+    }
+  } catch(e){}
+  salvarBlob(blob, nome);
+}
+
+function imprimirPedido(d){
+  var linhas = "";
+  for(var id in carrinho){
+    var p = produtos.find(function(x){ return String(x.id) === String(id); });
+    if(!p) continue;
+    linhas += "<tr><td>" + esc(p.nome) + "</td><td>" + carrinho[id] + "</td><td>" + brl(p.venda) + "</td><td>" + brl(p.venda * carrinho[id]) + "</td></tr>";
+  }
+  var hoje = new Date().toLocaleDateString("pt-BR");
+  $("pedido").innerHTML =
+    "<h2>" + esc(LOJA) + " - Pedido</h2>" +
+    "<p>Data: " + hoje + "<br>Cliente: " + esc(d.nome) + "<br>WhatsApp: " + esc(d.tel) + "</p>" +
+    (d.agendado ? "<p><b>Entrega agendada para: " + d.dataEntrega + "</b></p>" : "") +
+    "<table><thead><tr><th>Produto</th><th>Qtd</th><th>Valor unit.</th><th>Subtotal</th></tr></thead><tbody>" + linhas + "</tbody></table>" +
+    "<p>Produtos: " + brl(d.subtotal) +
+      (d.descontoPct ? "<br>" + linhaDesconto(d) : "") +
+      "<br>Frete: " + textoFrete(d.frete) + "</p>" +
+    "<h3>Total: " + brl(d.totalFinal) + "</h3>" +
+    "<p>Pagamento: " + esc(d.pagamentoBase) + "</p>" +
+    (PIX_CHAVE && d.metodo === "pix" ? "<p>Chave Pix: " + esc(PIX_CHAVE) + "</p>" : "") +
+    "<p><small>Envie este PDF para o WhatsApp da loja para confirmar o pedido.</small></p>";
+  fechar("mPedido");
+  setTimeout(function(){ window.print(); }, 100);
+}
+
+function gerarPDF(){
+  var d = dadosPedido();
+  if(!d) return;
+  registrarPedido(d);
+  if(window.jspdf && window.jspdf.jsPDF){
+    try {
+      var doc = montarPDF(d);
+      var nomeArq = "pedido-" + limparTexto(d.nome).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".pdf";
+      entregarPDF(doc, nomeArq);
+      fechar("mPedido");
+      return;
+    } catch(e){}
+  }
+  /* sem internet para carregar a biblioteca: usa a impressão do navegador */
+  imprimirPedido(d);
+}
+
+/* ---------- área da loja ---------- */
+var adminLiberado = false;
+
+function abrirAdmin(){
+  if(adminLiberado){ abrirAdminLiberado(); return; }
+  $("loginSenha").value = "";
+  $("msgLogin").textContent = "";
+  abrir("mLogin");
+  $("loginSenha").focus();
+}
+
+function abrirAdminLiberado(){
+  renderAdmin();
+  preencherFaixas();
+  abrir("mAdmin");
+}
+
+function liberarAdmin(senha){
+  adminLiberado = true;
+  $("senhaLoja").value = senha;
+  $("loginSenha").value = "";
+  fechar("mLogin");
+  abrirAdminLiberado();
+}
+
+function entrarAdmin(){
+  var senha = $("loginSenha").value;
+  var msg = $("msgLogin");
+  if(!senha){ msg.textContent = "Digite a senha."; return; }
+  if(URL_PLANILHA){
+    msg.textContent = "Conferindo...";
+    fetch(URL_PLANILHA + "?acao=login&senha=" + encodeURIComponent(senha), { cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j && j.ok){ liberarAdmin(senha); }
+        else { msg.textContent = "Senha incorreta."; }
+      })
+      .catch(function(){ msg.textContent = "Não consegui conferir a senha agora. Tente de novo."; });
+    return;
+  }
+  if(!SENHA_LOCAL){
+    msg.textContent = "Área da loja indisponível no momento.";
+    return;
+  }
+  if(senha === SENHA_LOCAL){ liberarAdmin(senha); }
+  else { msg.textContent = "Senha incorreta."; }
+}
+
+function renderAdmin(){
+  $("listaAdmin").innerHTML = produtos.map(function(p){
+    return '<div style="border:1px solid #ddd;border-radius:6px;padding:8px;margin:6px 0">' +
+      '<b>' + esc(p.nome) + '</b> - ' + brl(p.venda) + '<br>' +
+      '<input placeholder="Link da foto" value="' + esc(p.foto || "") + '" onchange="setFoto(' + Number(p.id) + ', this.value)">' +
+      '<button class="rd" onclick="remover(' + Number(p.id) + ')">Remover</button>' +
+    '</div>';
+  }).join("") || "<small>Nenhum produto ainda.</small>";
+}
+
+function setFoto(id, url){
+  var p = produtos.find(function(x){ return String(x.id) === String(id); });
+  if(p){ p.foto = url.trim(); salvarProdutos(); render(); }
+}
+
+function remover(id){
+  produtos = produtos.filter(function(x){ return String(x.id) !== String(id); });
+  delete carrinho[id];
+  salvarProdutos(); renderAdmin(); render();
+}
+
+function addManual(){
+  var nome = $("aNome").value.trim();
+  var venda = parseFloat($("aPreco").value);
+  var foto = $("aFoto").value.trim();
+  if(!nome || !(venda > 0)){ alert("Informe nome e preço."); return; }
+  produtos.push({ id: Date.now(), nome: nome, venda: venda, foto: foto });
+  salvarProdutos();
+  $("aNome").value = ""; $("aPreco").value = ""; $("aFoto").value = "";
+  renderAdmin(); render();
+}
+
+function importarProdutos(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var dados = JSON.parse(r.result);
+      if(dados && !Array.isArray(dados) && Array.isArray(dados.produtos)) dados = dados.produtos;
+      if(!Array.isArray(dados)) throw new Error("formato");
+      var novos = 0;
+      dados.forEach(function(d, i){
+        var nome = d.nome || d.produto || d.name;
+        var venda = parseFloat(d.venda || d.preco || d.price);
+        if(!nome || !(venda > 0)) return;
+        var ja = produtos.find(function(x){ return x.nome === nome; });
+        if(ja){ ja.venda = venda; }
+        else {
+          produtos.push({ id: Date.now() + i, nome: nome, venda: venda, foto: d.foto || d.imagem || "" });
+          novos++;
+        }
+      });
+      salvarProdutos(); renderAdmin(); render();
+      alert("Importação concluída: " + novos + " produto(s) novo(s). Agora cole o link da foto de cada um.");
+    } catch(err){
+      alert("Arquivo inválido. Use um .json com a lista de produtos (nome e venda).");
+    }
+    e.target.value = "";
+  };
+  r.readAsText(file);
+}
+
+function apagarProdutos(){
+  if(confirm("Apagar todos os produtos do catálogo?")){
+    produtos = []; carrinho = {};
+    salvarProdutos(); renderAdmin(); render();
+  }
+}
+
+function exportarLista(){
+  var txt = "const PRODUTOS_FIXOS = " + JSON.stringify(produtos, null, 2) + ";";
+  var blob = new Blob([txt], { type: "text/plain" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "lista-produtos.txt";
+  a.click();
+}
+
+function preencherFaixas(){
+  var asc = faixasOrdenadas().reverse();
+  for(var i = 0; i < 3; i++){
+    $("fMin" + i).value = asc[i] ? asc[i].minimo : "";
+    $("fPct" + i).value = asc[i] ? asc[i].pct : "";
+  }
+}
+
+function salvarEstadoLoja(fechada){
+  var senha = $("senhaLoja").value;
+  if(!URL_PLANILHA){ alert("Configure primeiro o link da planilha (URL_PLANILHA)."); return; }
+  if(!senha){ alert("Digite a senha da loja."); return; }
+  var corpo = new URLSearchParams({ acao: "status", senha: senha, fechada: fechada ? "1" : "0" });
+  fetch(URL_PLANILHA, { method: "POST", mode: "no-cors", body: corpo })
+    .then(function(){
+      alert("Enviado. Se a senha estiver certa, a mudança vale em alguns segundos.");
+      setTimeout(carregarEstadoLoja, 2500);
+    })
+    .catch(function(){ alert("Não foi possível enviar."); });
+}
+
+function salvarFaixas(){
+  var senha = $("senhaLoja").value;
+  if(!URL_PLANILHA){ alert("Configure primeiro o link da planilha (URL_PLANILHA)."); return; }
+  if(!senha){ alert("Digite a senha da loja."); return; }
+  var lista = [];
+  for(var i = 0; i < 3; i++){
+    var m = parseFloat($("fMin" + i).value);
+    var pc = parseFloat($("fPct" + i).value);
+    if(m > 0 && pc > 0 && pc < 100){ lista.push({ minimo: m, pct: pc }); }
+  }
+  if(!lista.length){ alert("Preencha pelo menos uma faixa."); return; }
+  var corpo = new URLSearchParams({ acao: "faixas", senha: senha, faixas: JSON.stringify(lista) });
+  fetch(URL_PLANILHA, { method: "POST", mode: "no-cors", body: corpo })
+    .then(function(){
+      alert("Enviado. Se a senha estiver certa, as faixas novas valem em alguns segundos.");
+      setTimeout(carregarEstadoLoja, 2500);
+    })
+    .catch(function(){ alert("Não foi possível enviar."); });
+}
+
+/* ---------- alterar a senha da loja ---------- */
+function trocarSenha(){
+  var atual = $("senhaLoja").value, nova = $("senhaNova").value, nova2 = $("senhaNova2").value;
+  if(!URL_PLANILHA){ alert("Sem a planilha configurada, a senha é a SENHA_LOCAL, no começo do arquivo. Para trocar, edite essa linha."); return; }
+  if(!atual){ alert("Digite a senha atual no campo de senha acima."); return; }
+  if(nova.length < 6){ alert("A senha nova precisa ter pelo menos 6 caracteres."); return; }
+  if(nova !== nova2){ alert("As duas senhas novas não são iguais."); return; }
+  if(nova === atual){ alert("A senha nova é igual à atual."); return; }
+  var corpo = new URLSearchParams({ acao: "trocarsenha", senha: atual, nova: nova });
+  fetch(URL_PLANILHA, { method: "POST", mode: "no-cors", body: corpo })
+    .then(function(){
+      setTimeout(function(){
+        fetch(URL_PLANILHA + "?acao=login&senha=" + encodeURIComponent(nova), { cache: "no-store" })
+          .then(function(r){ return r.json(); })
+          .then(function(j){
+            if(j && j.ok){
+              $("senhaLoja").value = nova;
+              $("senhaNova").value = ""; $("senhaNova2").value = "";
+              alert("Senha alterada! Use a senha nova da próxima vez.");
+            } else {
+              alert("Não consegui alterar. Confira se a senha atual está certa e tente de novo.");
+            }
+          })
+          .catch(function(){ alert("Enviei o pedido, mas não consegui confirmar. Tente entrar de novo com a senha nova."); });
+      }, 2500);
+    })
+    .catch(function(){ alert("Não foi possível enviar."); });
+}
+
+/* ---------- produtos na planilha do Google ---------- */
+function idPorNome(n){
+  var h = 5381, str = String(n).toLowerCase();
+  for(var i = 0; i < str.length; i++){ h = ((h << 5) + h + str.charCodeAt(i)) >>> 0; }
+  return h;
+}
+
+function mapearProdutosPlanilha(lista){
+  var usados = {}, out = [];
+  lista.forEach(function(p){
+    var venda = Number(p.venda);
+    if(!p.nome || !(venda > 0)) return;
+    var id = idPorNome(p.nome);
+    while(usados[id]){ id++; }
+    usados[id] = true;
+    out.push({ id: id, nome: String(p.nome), venda: venda, foto: p.foto || "" });
+  });
+  return out;
+}
+
+function carregarProdutosPlanilha(avisar){
+  if(!URL_PLANILHA){
+    if(avisar) alert("Configure primeiro o link da planilha (URL_PLANILHA).");
+    return;
+  }
+  fetch(URL_PLANILHA + "?acao=produtos", { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var novos = j && Array.isArray(j.produtos) ? mapearProdutosPlanilha(j.produtos) : [];
+      if(novos.length){
+        produtos = novos;
+        Object.keys(carrinho).forEach(function(id){
+          if(!produtos.some(function(p){ return String(p.id) === String(id); })) delete carrinho[id];
+        });
+        render();
+        if(avisar){ renderAdmin(); alert(novos.length + " produto(s) carregado(s) da planilha."); }
+      } else if(avisar){
+        alert("A aba Produtos da planilha está vazia.");
+      }
+    })
+    .catch(function(){ if(avisar) alert("Não consegui ler a planilha agora."); });
+}
+
+function enviarProdutosPlanilha(){
+  var senha = $("senhaLoja").value;
+  if(!URL_PLANILHA){ alert("Configure primeiro o link da planilha (URL_PLANILHA)."); return; }
+  if(!senha){ alert("Digite a senha da loja."); return; }
+  var semFoto = 0;
+  var lista = produtos.map(function(p){
+    var foto = p.foto || "";
+    if(/^data:/i.test(foto)){ foto = ""; semFoto++; }
+    return { nome: p.nome, venda: p.venda, foto: foto };
+  });
+  if(!lista.length){ alert("Não há produtos para enviar."); return; }
+  if(!confirm("Isso troca a aba Produtos da planilha por esta lista de " + lista.length + " produto(s). Continuar?")) return;
+  var corpo = new URLSearchParams({ acao: "produtos", senha: senha, produtos: JSON.stringify(lista) });
+  fetch(URL_PLANILHA, { method: "POST", mode: "no-cors", body: corpo })
+    .then(function(){
+      alert("Enviado. Se a senha estiver certa, a planilha é atualizada em alguns segundos." +
+        (semFoto ? " " + semFoto + " produto(s) tinham foto do aparelho e foram sem foto: use link de imagem." : ""));
+      setTimeout(function(){ carregarProdutosPlanilha(false); }, 3000);
+    })
+    .catch(function(){ alert("Não foi possível enviar."); });
+}
+
+/* ---------- garimpo de produtos (dentro da área da loja) ---------- */
+const G_IDEIAS = ["plug adaptador tomada","adaptador 3 pinos","capinha celular","película celular","cabo usb tipo c","cabo lightning","carregador tomada usb","suporte celular carro","organizador gaveta","organizador de cabos","fita led","lanterna led","extensão elétrica","ganchos adesivos","pote hermético","squeeze","mouse pad","luminária de mesa","porta temperos","porta joias"];
+
+var gItens = [];
+try { gItens = JSON.parse(localStorage.getItem("garimpo_itens") || "[]"); } catch(e){ gItens = []; }
+if(!Array.isArray(gItens)) gItens = [];
+
+function gGuardar(){
+  try { localStorage.setItem("garimpo_itens", JSON.stringify(gItens)); }
+  catch(e){ alert("O navegador não tem mais espaço para guardar. Exporte o backup e use links de imagem em vez de fotos do aparelho."); }
+}
+
+function abrirGarimpo(){
+  if(!adminLiberado) return;
+  $("gIdeias").innerHTML = G_IDEIAS.map(function(i){
+    return '<span class="gchip" onclick="gUsarIdeia(this.textContent)">' + esc(i) + '</span>';
+  }).join("");
+  gRender();
+  abrir("mGarimpo");
+}
+
+/* busca */
+function gUrlBusca(onde, termo){
+  var t = termo.trim();
+  if(onde === "ml"){
+    return "https://lista.mercadolivre.com.br/" + encodeURIComponent(t).replace(/%20/g, "-") + "_OrderId_PRICE_NoIndex_True";
+  }
+  return "https://shopee.com.br/search?keyword=" + encodeURIComponent(t) + "&sortBy=price&order=asc";
+}
+function gAbrirBusca(onde){
+  var t = $("gBusca").value.trim();
+  if(!t){ alert("Digite o nome do produto."); return; }
+  window.open(gUrlBusca(onde, t), "_blank", "noopener");
+}
+function gUsarIdeia(t){ $("gBusca").value = t; $("gNome").value = t; }
+
+/* imagem */
+var gFotoArquivo = "";
+function gFotoValida(u){ return /^https?:\/\//i.test(u) || /^data:image\//i.test(u); }
+function gFotoAtual(){ return gFotoArquivo || $("gFoto").value.trim(); }
+function gMostrarPrev(){
+  var u = gFotoAtual(), el = $("gPrev");
+  if(u && gFotoValida(u)){ el.src = u; el.style.display = "inline-block"; }
+  else { el.style.display = "none"; }
+}
+function gLimparFoto(){
+  gFotoArquivo = "";
+  $("gFoto").value = "";
+  $("gArqFoto").value = "";
+  gMostrarPrev();
+}
+function gLerFoto(e){
+  var f = e.target.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var k = Math.min(1, 500 / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      gFotoArquivo = c.toDataURL("image/jpeg", 0.75);
+      $("gFoto").value = "";
+      gMostrarPrev();
+    };
+    img.onerror = function(){ alert("Não consegui abrir essa imagem."); };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+/* cálculo */
+function gCalcular(custo, frete, taxa, venda){
+  var tot = custo + frete;
+  var lucro = venda - tot - venda * taxa / 100;
+  return { custoTotal: tot, lucro: lucro, margem: venda > 0 ? lucro / venda : 0 };
+}
+function gClasse(m){ return m >= 0.4 ? "gverde" : (m >= 0.2 ? "glaranja" : "gvermelho"); }
+function gPct(m){ return (m * 100).toFixed(1).replace(".", ",") + "%"; }
+function gLerForm(){
+  return {
+    custo: parseFloat($("gCusto").value) || 0,
+    frete: parseFloat($("gFrete").value) || 0,
+    taxa: parseFloat($("gTaxa").value) || 0,
+    venda: parseFloat($("gVenda").value) || 0,
+    alvo: parseFloat($("gAlvo").value) || 40
+  };
+}
+function gPrevia(){
+  var f = gLerForm();
+  if(!f.venda){ $("gPreviaTxt").textContent = ""; return; }
+  var r = gCalcular(f.custo, f.frete, f.taxa, f.venda);
+  $("gPreviaTxt").innerHTML = "Lucro: <b>" + brl(r.lucro) + "</b> &nbsp; Margem: <span class='gm " + gClasse(r.margem) + "'>" + gPct(r.margem) + "</span>";
+}
+function gSugerir(){
+  var f = gLerForm();
+  var div = 1 - f.alvo / 100 - f.taxa / 100;
+  if(f.custo <= 0){ alert("Informe o custo."); return; }
+  if(div <= 0){ alert("Margem e taxa somam 100% ou mais. Diminua um deles."); return; }
+  $("gVenda").value = ((f.custo + f.frete) / div).toFixed(2);
+  gPrevia();
+}
+
+/* lista */
+function gSalvar(){
+  var nome = $("gNome").value.trim();
+  var f = gLerForm();
+  if(!nome){ alert("Informe o nome do produto."); return; }
+  if(f.custo <= 0 || f.venda <= 0){ alert("Informe o custo e o preço de venda."); return; }
+  var foto = gFotoAtual();
+  if(foto && !gFotoValida(foto)){ alert("O link da imagem precisa começar com http:// ou https://"); return; }
+  gItens.push({
+    id: Date.now(), nome: nome, loja: $("gLoja").value, link: $("gLink").value.trim(),
+    custo: f.custo, frete: f.frete, taxa: f.taxa, venda: f.venda, foto: foto
+  });
+  gGuardar();
+  ["gNome", "gLink", "gCusto", "gVenda"].forEach(function(id){ $(id).value = ""; });
+  gLimparFoto();
+  $("gPreviaTxt").textContent = "";
+  gRender();
+}
+
+function gRemover(id){
+  if(!confirm("Remover este produto da lista do garimpo? (Ele continua no catálogo, se já foi enviado.)")) return;
+  gItens = gItens.filter(function(x){ return x.id !== id; });
+  gGuardar(); gRender();
+}
+
+function gSetFoto(id, url){
+  url = url.trim();
+  if(url && !gFotoValida(url)){ alert("O link da imagem precisa começar com http:// ou https://"); return; }
+  var x = gItens.find(function(i){ return i.id === id; });
+  if(x){ x.foto = url; gGuardar(); gRender(); }
+}
+
+function gLinkSeguro(u){ return /^https?:\/\//i.test(u) ? u : ""; }
+
+function gNoCatalogo(x){
+  return produtos.some(function(p){ return p.nome === x.nome; });
+}
+
+/* envia o produto para o catálogo: só nome, preço de venda e foto (nunca o custo) */
+function gPassarParaCatalogo(x){
+  var ja = produtos.find(function(p){ return p.nome === x.nome; });
+  if(ja){
+    ja.venda = x.venda;
+    if(x.foto) ja.foto = x.foto;
+    return false;
+  }
+  produtos.push({ id: Date.now() + Math.floor(Math.random() * 1000), nome: x.nome, venda: x.venda, foto: x.foto || "" });
+  return true;
+}
+
+function gEnviar(id){
+  var x = gItens.find(function(i){ return i.id === id; });
+  if(!x) return;
+  var novo = gPassarParaCatalogo(x);
+  salvarProdutos(); renderAdmin(); render(); gRender();
+  alert(novo ? "Produto enviado para o catálogo." : "Esse produto já estava no catálogo. Atualizei o preço de venda" + (x.foto ? " e a foto." : "."));
+}
+
+function gEnviarTodos(){
+  if(!gItens.length){ alert("A lista do garimpo está vazia."); return; }
+  if(!confirm("Enviar " + gItens.length + " produto(s) para o catálogo? Os que já existem têm o preço atualizado.")) return;
+  var novos = 0;
+  gItens.forEach(function(x){ if(gPassarParaCatalogo(x)) novos++; });
+  salvarProdutos(); renderAdmin(); render(); gRender();
+  alert(novos + " produto(s) novo(s) no catálogo. Para publicar na planilha do Google, use \"Enviar produtos para a planilha\" na Área da loja.");
+}
+
+function gRender(){
+  var f = $("gFiltro").value.toLowerCase();
+  var ord = $("gOrdem").value;
+  var lista = gItens.filter(function(x){ return x.nome.toLowerCase().indexOf(f) !== -1; }).map(function(x){
+    return { x: x, r: gCalcular(x.custo, x.frete, x.taxa, x.venda) };
+  });
+  lista.sort(function(a, b){
+    if(ord === "lucro") return b.r.lucro - a.r.lucro;
+    if(ord === "recente") return b.x.id - a.x.id;
+    return b.r.margem - a.r.margem;
+  });
+
+  var soma = 0;
+  lista.forEach(function(o){ soma += o.r.margem; });
+  $("gResumo").innerHTML = lista.length
+    ? lista.length + " produto(s). Margem média: <b>" + gPct(soma / lista.length) + "</b>"
+    : "Nenhum produto salvo ainda.";
+
+  $("gLista").innerHTML = lista.map(function(o){
+    var x = o.x, r = o.r, lk = gLinkSeguro(x.link);
+    var temData = /^data:image\//i.test(x.foto || "");
+    var noCat = gNoCatalogo(x);
+    return '<div class="gprod"><div class="gtopo"><div style="display:flex;gap:8px;align-items:flex-start">' +
+      (x.foto ? '<img src="' + esc(x.foto) + '" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none;background:#e5e7eb" onerror="this.style.display=\'none\'">' : '') +
+      '<div><b>' + esc(x.nome) + '</b><br><small>' + esc(x.loja) +
+      (lk ? ' - <a href="' + esc(lk) + '" target="_blank" rel="noopener">abrir link</a>' : '') + '</small>' +
+      (noCat ? '<br><span class="gno">já está no catálogo</span>' : '') + '</div></div>' +
+      '<span class="gm ' + gClasse(r.margem) + '">' + gPct(r.margem) + '</span></div>' +
+      '<div class="gnum">Custo + frete: ' + brl(r.custoTotal) + ' - Venda: <b>' + brl(x.venda) + '</b> - Lucro: <b>' + brl(r.lucro) + '</b></div>' +
+      '<input placeholder="' + (temData ? 'Foto do aparelho salva (cole um link para trocar)' : 'Link da imagem') + '" value="' + esc(temData ? "" : (x.foto || "")) + '" onchange="gSetFoto(' + Number(x.id) + ', this.value)" style="margin-top:6px">' +
+      '<button class="gr" onclick="gEnviar(' + Number(x.id) + ')">' + (noCat ? 'Atualizar no catálogo' : 'Enviar para o catálogo') + '</button>' +
+      '<button class="rd" onclick="gRemover(' + Number(x.id) + ')">Remover</button></div>';
+  }).join("");
+}
+
+/* backup (formato igual ao do garimpo.html, então os dois se entendem) */
+function gExportar(){
+  var dados = gItens.map(function(x){
+    return { id: x.id, nome: x.nome, venda: x.venda, custo: x.custo, frete: x.frete, taxa: x.taxa, loja: x.loja, link: x.link, foto: x.foto || "" };
+  });
+  var blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "garimpo-backup.json";
+  a.click();
+}
+
+function gImportar(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var dados = JSON.parse(r.result);
+      if(!Array.isArray(dados)) throw new Error("formato");
+      var novos = 0;
+      dados.forEach(function(d, i){
+        var venda = parseFloat(d.venda), custo = parseFloat(d.custo);
+        if(!d.nome || !(venda > 0)) return;
+        var ja = gItens.find(function(x){ return x.nome === d.nome; });
+        var obj = { nome: String(d.nome), loja: d.loja || "Outro", link: d.link || "", custo: custo || 0,
+                    frete: parseFloat(d.frete) || 0, taxa: parseFloat(d.taxa) || 0, venda: venda };
+        var fotoImp = d.foto || d.imagem || "";
+        if(fotoImp && gFotoValida(fotoImp)){ obj.foto = fotoImp; }
+        if(ja){ Object.assign(ja, obj); }
+        else { obj.id = Date.now() + i; gItens.push(obj); novos++; }
+      });
+      gGuardar(); gRender();
+      alert("Backup importado: " + novos + " produto(s) novo(s).");
+    } catch(err){
+      alert("Arquivo inválido. Use o garimpo-backup.json.");
+    }
+    e.target.value = "";
+  };
+  r.readAsText(file);
+}
+
+/* ---------- início ---------- */
+$("tituloLoja").textContent = "🛍️ " + LOJA;
+$("subPromo").textContent = "Quanto mais você leva, maior o desconto no Pix ou dinheiro";
+document.title = "Catálogo - " + LOJA;
+render();
+carregarEstadoLoja();
+carregarProdutosPlanilha(false);
+</script>
+</body>
+</html>
