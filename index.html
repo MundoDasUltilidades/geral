@@ -43,36 +43,29 @@
   .modal textarea{width:100%;padding:9px;margin:4px 0 8px;border:1px solid #ccc;border-radius:6px;font-size:12px;font-family:monospace}
   .msg{font-size:12px;color:#555;margin:6px 0}
   .resumo{font-size:13px;background:#f9fafb;border-radius:8px;padding:10px;margin-bottom:10px;line-height:1.5}
+.gideias{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .gchip{background:#e5e7eb;border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
+  .glinha{display:flex;gap:8px;flex-wrap:wrap}
+  .glinha > div{flex:1;min-width:110px}
+  .gprod{border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-top:8px}
+  .gm{display:inline-block;padding:2px 8px;border-radius:12px;color:#fff;font-size:12px;font-weight:bold}
+  .gverde{background:#16a34a}.glaranja{background:#f59e0b}.gvermelho{background:#dc2626}
+  button.bml{background:#f59e0b;color:#222}button.bsp{background:#ee4d2d}
+  .cod{font-size:11px;color:#6b7280}
+  .est{font-size:12px;color:#555}
+  .esgot{color:#dc2626;font-weight:bold}
+  .est.baixo{color:#d97706;font-weight:bold}
+  #btnChat{position:fixed;right:12px;bottom:110px;width:40px;height:40px;padding:0;border-radius:50%;font-size:18px;line-height:40px;background:#25d366;opacity:.85;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  #btnChat:hover{opacity:1}
   #pedido{display:none}
   @media print{
     body{background:#fff}
-    header,#avisoLoja,.wrap,.carrinho,.modal,.rodape{display:none!important}
+    header,#avisoLoja,.wrap,.carrinho,.modal,.rodape,#btnChat{display:none!important}
     #pedido{display:block!important;padding:10px}
     #pedido table{width:100%;border-collapse:collapse;font-size:13px}
     #pedido th,#pedido td{border:1px solid #999;padding:6px;text-align:left}
     #pedido h2{margin:0 0 6px}
   }
-
-  /* ---- Garimpo (dentro da Área da loja) ---- */
-  #mGarimpo{z-index:11}
-  #mGarimpo .caixa{max-width:760px}
-  #mGarimpo h4{margin:0 0 6px;font-size:15px}
-  #mGarimpo .gbloco{border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:12px}
-  #mGarimpo .glinha{display:flex;gap:8px;flex-wrap:wrap}
-  #mGarimpo .glinha > div{flex:1;min-width:120px}
-  #mGarimpo button.ml{background:#f59e0b;color:#222}
-  #mGarimpo button.sp{background:#ee4d2d}
-  #mGarimpo .gideias{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  #mGarimpo .gchip{background:#e5e7eb;border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
-  #mGarimpo .gchip:hover{background:#d1d5db}
-  #mGarimpo .gprod{border:1px solid #e5e7eb;border-radius:8px;padding:10px;margin-top:8px}
-  #mGarimpo .gtopo{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-  #mGarimpo .gnum{font-size:13px;color:#444;margin-top:6px}
-  #mGarimpo .gm{display:inline-block;padding:2px 8px;border-radius:12px;color:#fff;font-size:12px;font-weight:bold}
-  #mGarimpo .gverde{background:#16a34a}
-  #mGarimpo .glaranja{background:#f59e0b}
-  #mGarimpo .gvermelho{background:#dc2626}
-  #mGarimpo .gno{font-size:11px;color:#16a34a;font-weight:bold}
 </style>
 </head>
 <body>
@@ -93,6 +86,8 @@
 
 <div class="rodape"><a onclick="abrirAdmin()">Área da loja</a></div>
 
+<button id="btnChat" onclick="abrirChat()" title="Tirar dúvidas pelo WhatsApp" aria-label="Tirar dúvidas pelo WhatsApp">💬</button>
+
 <div class="carrinho" id="barraCarrinho">
   <div>
     <div>Itens: <b id="cQtd">0</b></div>
@@ -111,8 +106,8 @@
     <h3>Área da loja</h3>
 
     <b>Garimpo de produtos</b><br>
-    <small>Ache produto barato no Mercado Livre ou na Shopee, calcule o lucro e envie para o catálogo. O custo fica só neste aparelho.</small><br>
-    <button class="gr" onclick="abrirGarimpo()">Abrir garimpo</button>
+    <small>Busque produtos baratos no Mercado Livre e na Shopee, calcule o lucro e coloque no catálogo. O custo fica só neste aparelho.</small><br>
+    <button class="bml" onclick="abrirGarimpo()">🔎 Abrir o garimpo</button>
     <hr>
 
     <b>Produtos</b><br>
@@ -121,6 +116,7 @@
     <hr>
     <b>Cadastrar produto na mão</b>
     <label>Nome</label><input id="aNome">
+    <label>Código do produto (opcional)</label><input id="aCodigo">
     <label>Preço de venda (R$)</label><input id="aPreco" type="number" step="0.01">
     <label>Link da foto (opcional)</label><input id="aFoto" placeholder="https://...">
     <button class="gr" onclick="addManual()">Adicionar</button>
@@ -143,6 +139,17 @@
     <button class="gr" onclick="salvarFaixas()">Salvar faixas</button>
     <hr>
 
+    <b>Relatório de vendas (PDF)</b><br>
+    <small>Usa os pedidos da planilha: vendas por dia, produtos mais vendidos (curva ABC) e estoque a repor. Exige a senha acima.</small>
+    <select id="relPeriodo">
+      <option value="hoje">Hoje</option>
+      <option value="7">Últimos 7 dias</option>
+      <option value="30" selected>Últimos 30 dias</option>
+      <option value="mes">Este mês</option>
+    </select>
+    <button class="gr" onclick="gerarRelatorio()">Gerar relatório em PDF</button>
+    <hr>
+
     <b>Alterar senha da loja</b><br>
     <small>A senha atual é a que está no campo de senha acima. A nova precisa ter pelo menos 6 caracteres. Vale para a Área da loja, loja fechada, faixas e produtos.</small>
     <input id="senhaNova" type="password" placeholder="Senha nova" autocomplete="new-password">
@@ -162,74 +169,79 @@
   </div>
 </div>
 
-<!-- Janela: garimpo de produtos (dentro da área da loja) -->
+<!-- Janela: garimpo de produtos (dentro da Área da loja) -->
 <div class="modal" id="mGarimpo">
   <div class="caixa">
-    <h3>Garimpo de produtos</h3>
+    <h3>🔎 Garimpo de produtos</h3>
+    <small>Só você vê esta tela. O custo e o lucro ficam neste aparelho e nunca vão para o catálogo dos clientes.</small>
+    <hr>
 
-    <div class="gbloco">
-      <h4>1. Buscar produto</h4>
-      <input id="gBusca" placeholder="Ex.: plug adaptador de tomada" onkeydown="if(event.key==='Enter')gAbrirBusca('ml')">
-      <button style="background:#f59e0b;color:#222" onclick="gAbrirBusca('ml')">Buscar no Mercado Livre</button>
-      <button style="background:#ee4d2d" onclick="gAbrirBusca('sp')">Buscar na Shopee</button>
-      <div class="msg">Abre a busca já ordenada pelo menor preço. Escolha o produto, copie o link e volte aqui.</div>
-      <div class="gideias" id="gIdeias"></div>
+    <b>1. Buscar produto</b>
+    <input id="gBusca" placeholder="Ex.: plug adaptador de tomada" onkeydown="if(event.key==='Enter')gAbrirBusca('ml')">
+    <button class="bml" onclick="gAbrirBusca('ml')">Buscar no Mercado Livre</button>
+    <button class="bsp" onclick="gAbrirBusca('sp')">Buscar na Shopee</button>
+    <div class="msg">Abre a busca já ordenada pelo menor preço. Escolha o produto, copie o link e volte aqui.</div>
+    <div class="gideias" id="gIdeias"></div>
+    <hr>
+
+    <b>Taxas de pagamento (Mercado Pago)</b>
+    <div class="msg">Já valem para todos os produtos. O garimpo calcula o lucro no cartão à vista e no Pix ou dinheiro com o desconto máximo, para você não ter prejuízo. No parcelado, o juro fica por conta do cliente.</div>
+    <div class="glinha">
+      <div><label>Pix (%)</label><input id="gTxPix" type="number" step="0.01"></div>
+      <div><label>Cartão à vista (%)</label><input id="gTxCartao" type="number" step="0.01"></div>
+      <div><label>Dinheiro (%)</label><input id="gTxDinheiro" type="number" step="0.01"></div>
     </div>
+    <button class="cz" onclick="gSalvarTaxas()">Salvar taxas</button>
+    <hr>
 
-    <div class="gbloco">
-      <h4>2. Salvar o produto e calcular o lucro</h4>
-      <label>Nome do produto</label><input id="gNome">
-      <div class="glinha">
-        <div><label>Onde achou</label>
-          <select id="gLoja"><option>Mercado Livre</option><option>Shopee</option><option>Outro</option></select></div>
-        <div><label>Link do produto</label><input id="gLink" placeholder="https://..."></div>
-      </div>
-      <label>Imagem do produto (link da imagem ou foto do aparelho)</label>
-      <input id="gFoto" placeholder="https://... link da imagem" oninput="gFotoArquivo='';gMostrarPrev()">
-      <button class="cz" onclick="$('gArqFoto').click()">Escolher foto do aparelho</button>
-      <button class="cz" onclick="gLimparFoto()">Remover imagem</button>
-      <input type="file" id="gArqFoto" accept="image/*" style="display:none" onchange="gLerFoto(event)">
-      <br><img id="gPrev" alt="" style="display:none;width:90px;height:90px;object-fit:cover;border-radius:8px;margin-top:6px;background:#e5e7eb">
-      <div class="msg">No computador, clique com o botão direito na foto do produto e escolha "Copiar endereço da imagem". No celular, segure a foto e copie o link da imagem.</div>
-      <div class="glinha">
-        <div><label>Custo (R$)</label><input id="gCusto" type="number" step="0.01" oninput="gPrevia()"></div>
-        <div><label>Frete por unidade (R$)</label><input id="gFrete" type="number" step="0.01" value="0" oninput="gPrevia()"></div>
-        <div><label>Taxa de venda (%)</label><input id="gTaxa" type="number" step="0.1" value="0" oninput="gPrevia()"></div>
-      </div>
-      <div class="glinha">
-        <div><label>Preço de venda (R$)</label><input id="gVenda" type="number" step="0.01" oninput="gPrevia()"></div>
-        <div><label>Margem que você quer (%)</label><input id="gAlvo" type="number" step="1" value="40"></div>
-      </div>
-      <button class="cz" onclick="gSugerir()">Sugerir preço de venda</button>
-      <div class="gnum" id="gPreviaTxt"></div>
-      <button class="gr" onclick="gSalvar()">Salvar na lista</button>
-      <div class="msg">Taxa: use 0 se vender por Pix ou dinheiro. Se usar maquininha, coloque a taxa dela.</div>
+    <b>2. Salvar o produto e calcular o lucro</b>
+    <label>Nome do produto</label><input id="gNome">
+    <div class="glinha">
+      <div><label>Onde achou</label><select id="gLoja"><option>Mercado Livre</option><option>Shopee</option><option>Outro</option></select></div>
+      <div><label>Link do produto</label><input id="gLink" placeholder="https://..."></div>
     </div>
-
-    <div class="gbloco">
-      <h4>3. Minha lista do garimpo</h4>
-      <div class="glinha">
-        <div><input id="gFiltro" placeholder="Filtrar pelo nome..." oninput="gRender()"></div>
-        <div><select id="gOrdem" onchange="gRender()">
-          <option value="margem">Maior margem primeiro</option>
-          <option value="lucro">Maior lucro primeiro</option>
-          <option value="recente">Mais recentes primeiro</option>
-        </select></div>
-      </div>
-      <div class="gnum" id="gResumo"></div>
-      <button class="gr" onclick="gEnviarTodos()">Enviar todos para o catálogo</button>
-      <div id="gLista"></div>
+    <label>Imagem do produto (link da imagem ou foto do aparelho)</label>
+    <input id="gFoto" placeholder="https://... link da imagem" oninput="gFotoArquivo='';gMostrarPrev()">
+    <button class="cz" onclick="document.getElementById('gArqFoto').click()">Escolher foto do aparelho</button>
+    <button class="cz" onclick="gLimparFoto()">Remover imagem</button>
+    <input type="file" id="gArqFoto" accept="image/*" style="display:none" onchange="gLerFoto(event)">
+    <br><img id="gPrev" alt="" style="display:none;width:90px;height:90px;object-fit:cover;border-radius:8px;margin:6px 0;background:#e5e7eb">
+    <div class="msg">Dica: no computador, clique com o botão direito na foto do produto e escolha "Copiar endereço da imagem". No celular, segure a foto e copie o link da imagem.</div>
+    <div class="glinha">
+      <div><label>Custo (R$)</label><input id="gCusto" type="number" step="0.01" oninput="gPrevia()"></div>
+      <div><label>Frete por unidade (R$)</label><input id="gFrete" type="number" step="0.01" value="0" oninput="gPrevia()"></div>
+      <div><label>Outra taxa extra (%)</label><input id="gTaxa" type="number" step="0.1" value="0" oninput="gPrevia()"></div>
     </div>
-
-    <div class="gbloco">
-      <h4>4. Backup</h4>
-      <button class="gr" onclick="gExportar()">Exportar backup</button>
-      <button onclick="$('gArq').click()">Importar backup</button>
-      <input type="file" id="gArq" accept=".json" style="display:none" onchange="gImportar(event)">
-      <div class="msg">O custo, o frete e a taxa ficam só neste navegador e no arquivo de backup. O catálogo recebe apenas nome, foto e preço de venda. Exporte o backup de vez em quando.</div>
+    <div class="glinha">
+      <div><label>Preço de venda (R$)</label><input id="gVenda" type="number" step="0.01" oninput="gPrevia()"></div>
+      <div><label>Margem que você quer (%)</label><input id="gAlvo" type="number" step="1" value="40"></div>
     </div>
+    <button class="cz" onclick="gSugerir()">Sugerir preço de venda</button>
+    <div class="msg" id="gPrevia"></div>
+    <button class="gr" onclick="gSalvar()">Salvar na lista</button>
+    <div class="msg">Outra taxa extra: só se tiver mais algum custo em porcentagem, como anúncio. Deixe 0 se não tiver. As taxas do Mercado Pago já entram sozinhas.</div>
+    <hr>
 
-    <button class="cz" onclick="fechar('mGarimpo')">Voltar para a Área da loja</button>
+    <b>3. Minha lista</b>
+    <div class="glinha">
+      <div><input id="gFiltro" placeholder="Filtrar pelo nome..." oninput="gRender()"></div>
+      <div><select id="gOrdem" onchange="gRender()">
+        <option value="margem">Maior margem primeiro</option>
+        <option value="lucro">Maior lucro primeiro</option>
+        <option value="recente">Mais recentes primeiro</option>
+      </select></div>
+    </div>
+    <div class="msg" id="gResumo"></div>
+    <div id="gLista"></div>
+    <hr>
+
+    <b>Backup do garimpo</b><br>
+    <button class="gr" onclick="gExportar()">Exportar backup</button>
+    <button onclick="document.getElementById('gArq').click()">Importar backup</button>
+    <input type="file" id="gArq" accept=".json" style="display:none" onchange="gImportar(event)">
+    <div class="msg">O backup leva o custo e o lucro: guarde só com você e não envie para clientes.</div>
+    <hr>
+    <button class="cz" onclick="fecharGarimpo()">Voltar para a Área da loja</button>
   </div>
 </div>
 
@@ -280,11 +292,11 @@
       </div>
 
       <div id="blocoPagar" style="display:none">
-        <div id="msgRegistro" class="msg"></div>
         <div id="areaPix" style="display:none">
-          <b>Pix copia e cola</b>
+          <b>Pix copia e cola</b><br>
+          <img id="pixQr" alt="QR Code do Pix" style="display:none;margin:6px 0;image-rendering:pixelated;border:1px solid #e5e7eb">
           <textarea id="pixCodigo" readonly rows="4"></textarea>
-          <button onclick="copiarPix()">Copiar código Pix</button>
+          <button id="btnCopiarPix" onclick="copiarPix()">Copiar código Pix</button>
           <div id="msgPix" class="msg"></div>
         </div>
         <div id="areaDinheiro" style="display:none">
@@ -296,11 +308,16 @@
           <button class="gr" onclick="pagarCartao()">Pagar com cartão (Mercado Pago)</button>
           <div id="msgCartao" class="msg"></div>
         </div>
+        <div id="acoesFinais">
+          <hr>
+          <b>Confirme o pedido com a loja:</b><br>
+          <button class="gr" onclick="enviarWhats()">Enviar pelo WhatsApp</button>
+          <button id="btnPlanilha" onclick="enviarPlanilha()">Enviar para a loja (planilha)</button>
+          <button class="cz" onclick="gerarPDF()">Gerar PDF</button>
+          <button class="cz" onclick="concluirPedido()">Concluir e limpar o carrinho</button>
+          <div id="msgPdf" class="msg"></div>
+        </div>
         <hr>
-        <b>Depois, confirme o pedido com a loja:</b><br>
-        <button class="gr" onclick="enviarWhats()">Enviar pelo WhatsApp</button>
-        <button onclick="enviarPlanilha()">Enviar para a loja (planilha)</button>
-        <button class="cz" onclick="gerarPDF()">Gerar PDF</button>
         <button class="cz" onclick="mostrarPasso(1)">Voltar</button>
       </div>
     </div>
@@ -312,19 +329,28 @@
 <div id="pedido"></div>
 
 <script>
+/* QR Code Generator for JavaScript - Copyright (c) 2009 Kazuhiko Arase - MIT license (http://www.opensource.org/licenses/mit-license.php). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
 /* ============ CONFIGURE AQUI ============ */
 const LOJA      = "MULTI COISAS";    // nome da loja
 const WHATSAPP  = "5567998956151";   // 55 + DDD + número, só dígitos
 
 /* Pix copia e cola: preencha os três campos para o catálogo gerar o código com o valor do pedido */
-const PIX_CHAVE  = "40806656875";               // sua chave Pix, exatamente como cadastrada (telefone com +55, CPF/CNPJ só números, e-mail ou chave aleatória)
-const PIX_NOME   = "Alex de Brito da Silva";               // nome do recebedor, como aparece no banco
-const PIX_CIDADE = "Dourados";               // cidade do recebedor
+const PIX_CHAVE  = "ab6c58c2-ecb2-4ecf-afc3-cf0e8687e8c3"; // chave Pix, exatamente como cadastrada
+const PIX_NOME   = "Alex de Brito da Silva";                // nome do recebedor, como aparece no banco
+const PIX_CIDADE = "Dourados";                              // cidade do recebedor
+
+/* Pix com confirmação automática (precisa da planilha do Google + MP_TOKEN no Apps Script):
+   o cliente só tem o pedido liberado depois que o pagamento for confirmado.
+   Se algo falhar, volta para o Pix copia e cola comum, e a loja confere o pagamento. */
+const PIX_AUTOMATICO = true;
 
 /* Cartão de crédito: com a planilha configurada, o link do Mercado Pago é gerado com o valor do pedido.
    Se preferir, cole aqui um link fixo do Mercado Pago (valor fixo) como alternativa. */
 const LINK_MERCADO_PAGO = "";
-const URL_PLANILHA = "https://script.google.com/macros/s/AKfycbw90Crlz-tuVf4z1w1aYzFlAAPScqOJPuT6LQd7roCogS19Gdiq-KyO7YIvKSDKTZe2uQ/exec";             // link /exec do Google Apps Script
+const URL_PLANILHA = "https://script.google.com/macros/s/AKfycbyuqkaXd8h4GeGlsP9ON8wcnYxNzs72msw5rYs3lKUvKGBLYovKVIf2MhWoq8pM92fHHA/exec";             // link /exec do Google Apps Script
 
 /* Senha da Área da loja.
    Com a planilha configurada (URL_PLANILHA), a senha é conferida no Google (SENHA_LOJA do código do Google)
@@ -367,7 +393,10 @@ function lerLocal(){
   try { return JSON.parse(localStorage.getItem("cat_produtos") || "[]"); } catch(e){ return []; }
 }
 function salvarProdutos(){
-  try { localStorage.setItem("cat_produtos", JSON.stringify(produtos)); } catch(e){}
+  try {
+    var semEstoque = produtos.map(function(p){ var c = {}; for(var k in p){ if(k !== "estoque") c[k] = p[k]; } return c; });
+    localStorage.setItem("cat_produtos", JSON.stringify(semEstoque));
+  } catch(e){}
 }
 
 var produtos = PRODUTOS_FIXOS.length ? PRODUTOS_FIXOS.slice() : lerLocal();
@@ -418,21 +447,28 @@ function semFoto(){
   );
 }
 
+function estoqueDe(p){ return typeof p.estoque === "number" ? p.estoque : null; }
+
 function render(){
   var f = $("busca").value.toLowerCase();
   var lista = produtos.filter(function(p){ return String(p.nome).toLowerCase().indexOf(f) !== -1; });
   var html = "";
   lista.forEach(function(p){
+    var est = estoqueDe(p);
+    var esgotado = est !== null && est <= 0;
     html += '<div class="item">' +
       '<img src="' + esc(p.foto || semFoto()) + '" alt="' + esc(p.nome) + '" onerror="this.onerror=null;this.src=semFoto()">' +
       '<div class="info">' +
         '<div class="nome">' + esc(p.nome) + '</div>' +
+        (p.codigo ? '<div class="cod">Cód. ' + esc(p.codigo) + '</div>' : '') +
         '<div class="preco">' + brl(p.venda) + '</div>' +
+        (est === null ? '' : (esgotado ? '<div class="est esgot">Esgotado</div>' : '<div class="est' + (est <= 3 ? ' baixo' : '') + '">Disponível: ' + est + (est <= 3 ? ' (últimas unidades)' : '') + '</div>')) +
+        (esgotado ? '' :
         '<div class="qtd">' +
           '<button onclick="mudar(' + Number(p.id) + ',-1)">-</button>' +
           '<span id="q' + Number(p.id) + '">' + (carrinho[p.id] || 0) + '</span>' +
           '<button onclick="mudar(' + Number(p.id) + ',1)">+</button>' +
-        '</div>' +
+        '</div>') +
       '</div></div>';
   });
   $("grid").innerHTML = html || "<p style='grid-column:1/-1;text-align:center;color:#888'>Nenhum produto por aqui ainda.</p>";
@@ -440,7 +476,14 @@ function render(){
 }
 
 function mudar(id, d){
-  carrinho[id] = Math.max(0, (carrinho[id] || 0) + d);
+  var p = produtos.find(function(x){ return String(x.id) === String(id); });
+  var novo = Math.max(0, (carrinho[id] || 0) + d);
+  var est = p ? estoqueDe(p) : null;
+  if(est !== null && novo > est){
+    alert("Só temos " + est + " unidade(s) disponível(is) de " + p.nome + ".");
+    novo = Math.max(0, est);
+  }
+  carrinho[id] = novo;
   if(!carrinho[id]) delete carrinho[id];
   var el = $("q" + id);
   if(el) el.textContent = carrinho[id] || 0;
@@ -465,6 +508,7 @@ function totais(){
     msg += fr === 0 ? "Frete grátis!" : "Frete " + brl(fr) + ".";
   }
   $("cFrete").textContent = msg;
+  ajustarChat();
 }
 
 function limparCarrinho(){ carrinho = {}; render(); }
@@ -474,6 +518,11 @@ function ehDiaFechado(){ return new Date().getDay() === DIA_FECHADO; }
 function soAgendamento(){ return lojaFechadaManual && !ehDiaFechado(); }
 
 function aplicarEstadoLoja(){
+  aplicarEstadoLojaBase();
+  ajustarChat();
+}
+
+function aplicarEstadoLojaBase(){
   var aviso = $("avisoLoja");
   var wrap = $("conteudoLoja");
   var barra = $("barraCarrinho");
@@ -554,12 +603,13 @@ function dadosPedido(){
   if(!nome){ alert("Informe seu nome."); return null; }
   if(tel.length < 10){ alert("Informe seu WhatsApp com DDD."); return null; }
 
-  var lista = [], sub = 0;
+  var lista = [], itensDados = [], sub = 0;
   for(var id in carrinho){
     var p = produtos.find(function(x){ return String(x.id) === String(id); });
     if(!p) continue;
     sub += p.venda * carrinho[id];
-    lista.push(carrinho[id] + "x " + p.nome + " (" + brl(p.venda) + ")");
+    lista.push(carrinho[id] + "x " + (p.codigo ? "[" + p.codigo + "] " : "") + p.nome + " (" + brl(p.venda) + ")");
+    itensDados.push({ codigo: p.codigo || "", nome: p.nome, qtd: carrinho[id], preco: p.venda });
   }
 
   var pct = comDesconto ? pctPix(sub) : 0;
@@ -570,6 +620,8 @@ function dadosPedido(){
   var rotulos = { pix: "Pix", dinheiro: "Dinheiro", cartao: "Cartão de crédito (Mercado Pago)" };
   var totalFinal = base + frete;
   var pagamentoBase = rotulos[metodo];
+  var pixId = "";
+  if(metodo === "pix" && pixSessao && pixSessao.confirmado){ pixId = pixSessao.id; pagamentoBase += " - pago e confirmado"; }
   if(metodo === "dinheiro"){
     var troco = parseFloat($("cTroco").value);
     if(troco > totalFinal){ pagamentoBase += " (troco para " + brl(troco) + ")"; }
@@ -580,9 +632,11 @@ function dadosPedido(){
     tel: tel,
     metodo: metodo,
     comDesconto: comDesconto,
+    pixId: pixId,
     pagamentoBase: pagamentoBase,
     pagamento: pagamentoBase,
     lista: lista,
+    itensDados: itensDados,
     itens: lista.join(" | "),
     subtotal: sub,
     descontoPct: pct,
@@ -630,30 +684,173 @@ function concordo(){
   if(!d) return;
   $("blocoConcordo").style.display = "none";
   $("blocoPagar").style.display = "block";
+  $("acoesFinais").style.display = "block";
+  $("btnPlanilha").style.display = "inline-block";
   $("areaPix").style.display = d.metodo === "pix" ? "block" : "none";
   $("areaDinheiro").style.display = d.metodo === "dinheiro" ? "block" : "none";
   $("areaCartao").style.display = d.metodo === "cartao" ? "block" : "none";
-  /* registra o pedido na planilha automaticamente */
-  var msgReg = $("msgRegistro");
-  if(URL_PLANILHA){
-    msgReg.textContent = "Registrando seu pedido na loja...";
-    registrarPedido(d).then(function(ok){
-      msgReg.textContent = ok
-        ? "Pedido registrado na loja."
-        : "Não consegui registrar na planilha. Toque em Enviar pelo WhatsApp ou em Enviar para a loja para tentar de novo.";
-    });
-  } else { msgReg.textContent = ""; }
   if(d.metodo === "pix"){
-    var codigo = gerarPixPayload(d.totalFinal);
-    if(codigo){
-      $("pixCodigo").style.display = "block";
-      $("pixCodigo").value = codigo;
-      $("msgPix").textContent = "No app do seu banco, escolha Pix > Pix Copia e Cola, cole o código e confira o valor de " + brl(d.totalFinal) + ". Depois toque em Enviar pelo WhatsApp.";
-    } else {
-      $("pixCodigo").style.display = "none";
-      $("msgPix").textContent = "O Pix ainda não está configurado na loja. Toque em Enviar pelo WhatsApp que a loja te passa a chave.";
-    }
+    if(PIX_AUTOMATICO && URL_PLANILHA){ iniciarPixAuto(d); }
+    else { mostrarPixComum(d, ""); }
   }
+}
+
+/* QR Code do Pix, desenhado aqui mesmo (funciona sem internet) */
+function gerarQrImagem(texto){
+  try {
+    var qr = qrcode(0, "M");
+    qr.addData(texto, "Byte");
+    qr.make();
+    var n = qr.getModuleCount();
+    var cel = Math.max(3, Math.floor(260 / (n + 8)));
+    var margem = cel * 4;
+    var tam = n * cel + 2 * margem;
+    var c = document.createElement("canvas");
+    c.width = tam; c.height = tam;
+    var ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, tam, tam);
+    ctx.fillStyle = "#000";
+    for(var r = 0; r < n; r++){
+      for(var k = 0; k < n; k++){
+        if(qr.isDark(r, k)){ ctx.fillRect(margem + k * cel, margem + r * cel, cel, cel); }
+      }
+    }
+    return { src: c.toDataURL("image/png"), tam: tam };
+  } catch(e){ return null; }
+}
+
+function mostrarQr(texto, base64Reserva){
+  var img = $("pixQr");
+  var q = texto ? gerarQrImagem(texto) : null;
+  if(q){ img.src = q.src; img.style.width = q.tam + "px"; img.style.height = q.tam + "px"; img.style.display = "inline-block"; }
+  else if(base64Reserva){ img.src = "data:image/png;base64," + base64Reserva; img.style.width = "200px"; img.style.height = "200px"; img.style.display = "inline-block"; }
+  else { img.style.display = "none"; }
+}
+
+/* Pix comum (sem confirmação automática): a loja confere o pagamento */
+function mostrarPixComum(d, aviso){
+  $("pixQr").style.display = "none";
+  $("btnCopiarPix").style.display = "inline-block";
+  var codigo = gerarPixPayload(d.totalFinal);
+  if(codigo){
+    $("pixCodigo").style.display = "block";
+    $("pixCodigo").value = codigo;
+    mostrarQr(codigo, "");
+    $("msgPix").textContent = (aviso ? aviso + " " : "") + "No app do seu banco, escolha Pix > Pix Copia e Cola, cole o código e confira o valor de " + brl(d.totalFinal) + ". Depois toque em Enviar pelo WhatsApp.";
+  } else {
+    $("pixCodigo").style.display = "none";
+    $("msgPix").textContent = "O Pix ainda não está configurado na loja. Toque em Enviar pelo WhatsApp que a loja te passa a chave.";
+  }
+}
+
+/* Pix com confirmação automática */
+var pixSessao = null;
+var pixTimer = null;
+
+function pararPixPolling(){ if(pixTimer){ clearInterval(pixTimer); pixTimer = null; } }
+
+function iniciarPixAuto(d){
+  var chave = d.totalFinal.toFixed(2) + "|" + d.tel;
+  $("acoesFinais").style.display = "none";
+  if(pixSessao && pixSessao.chave === chave && !pixSessao.falhou){ mostrarPixSessao(); return; }
+  pararPixPolling();
+  pixSessao = null;
+  $("pixCodigo").style.display = "none";
+  $("pixQr").style.display = "none";
+  $("msgPix").textContent = "Gerando o Pix...";
+  var corpo = new URLSearchParams({
+    acao: "pixcriar",
+    nome: d.nome,
+    telefone: d.tel,
+    pagamento: d.pagamento + (d.descontoPct ? " (desconto " + d.descontoPct + "%)" : ""),
+    itens: d.itens,
+    produtos: brl(d.subtotal),
+    desconto: brl(d.desconto),
+    frete: brl(d.frete),
+    total: brl(d.totalFinal),
+    itensJson: JSON.stringify(d.itensDados)
+  });
+  fetch(URL_PLANILHA, { method: "POST", body: corpo })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j && j.erro === "estoque"){
+        $("msgPix").textContent = "Sem estoque suficiente: " + textoFalta(j.itens) + ". Toque em Voltar e ajuste o carrinho.";
+        carregarProdutosPlanilha(false);
+      } else if(j && j.id && j.qr){
+        pixSessao = { chave: chave, id: String(j.id), qr: j.qr, qr64: j.qr64 || "", confirmado: false, falhou: false };
+        mostrarPixSessao();
+      } else {
+        pixSemAuto(d);
+      }
+    })
+    .catch(function(){ pixSemAuto(d); });
+}
+
+function pixSemAuto(d){
+  $("acoesFinais").style.display = "block";
+  mostrarPixComum(d, "A confirmação automática não está disponível agora, então a loja confere o pagamento.");
+}
+
+function mostrarPixSessao(){
+  $("pixCodigo").style.display = "block";
+  $("pixCodigo").value = pixSessao.qr;
+  $("btnCopiarPix").style.display = "inline-block";
+  mostrarQr(pixSessao.qr, pixSessao.qr64);
+  if(pixSessao.confirmado){ pixConfirmadoTela(); return; }
+  $("msgPix").textContent = "Aguardando o pagamento. Assim que o Pix for confirmado, o seu pedido é liberado sozinho. Pode deixar esta tela aberta.";
+  iniciarPixPolling();
+}
+
+function iniciarPixPolling(){
+  pararPixPolling();
+  var inicio = Date.now();
+  pixTimer = setInterval(function(){
+    if($("mPedido").style.display !== "block" || !pixSessao){ pararPixPolling(); return; }
+    if(Date.now() - inicio > 30 * 60 * 1000){
+      pararPixPolling();
+      $("msgPix").textContent = "O tempo de espera acabou. Se você já pagou, fale com a loja pelo WhatsApp.";
+      return;
+    }
+    consultarPix();
+  }, 5000);
+}
+
+function consultarPix(){
+  var sessao = pixSessao;
+  if(!sessao) return;
+  fetch(URL_PLANILHA + "?acao=pixstatus&id=" + encodeURIComponent(sessao.id), { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(pixSessao !== sessao) return;
+      if(j.status === "approved"){
+        sessao.confirmado = true;
+        pararPixPolling();
+        pixConfirmadoTela();
+      } else if(j.status === "cancelled" || j.status === "rejected" || j.status === "expired"){
+        sessao.falhou = true;
+        pararPixPolling();
+        $("msgPix").textContent = "Esse Pix foi cancelado ou expirou. Toque em Voltar e gere um novo.";
+      }
+    })
+    .catch(function(){});
+}
+
+function pixConfirmadoTela(){
+  $("pixQr").style.display = "none";
+  $("pixCodigo").style.display = "none";
+  $("btnCopiarPix").style.display = "none";
+  $("msgPix").innerHTML = "<b style='color:#16a34a'>Pagamento confirmado!</b> Seu pedido foi liberado. Já está registrado na loja: se quiser, envie também pelo WhatsApp.";
+  $("acoesFinais").style.display = "block";
+  $("btnPlanilha").style.display = "none";
+}
+
+function concluirPedido(){
+  pararPixPolling();
+  pixSessao = null;
+  carrinho = {};
+  fechar("mPedido");
+  render();
+  alert("Obrigado pela compra!");
 }
 
 function tlv(id, valor){
@@ -730,40 +927,24 @@ function linhaDesconto(d){
   return d.descontoPct ? "Desconto Pix/dinheiro (" + d.descontoPct + "%): -" + brl(d.desconto) : "";
 }
 
-function enviarWhats(){
-  if(WHATSAPP.replace(/\D/g, "").replace(/0/g, "").length <= 2){
-    alert("O número de WhatsApp da loja ainda não foi configurado no arquivo.");
-    return;
-  }
-  var d = dadosPedido();
-  if(!d) return;
-  registrarPedido(d);
-  var msg = "Olá! Quero fazer um pedido.\n\nCliente: " + d.nome +
-    "\nWhatsApp: " + d.tel +
-    "\n\nItens:\n- " + d.lista.join("\n- ") +
-    "\n\nPagamento: " + d.pagamento +
-    "\nProdutos: " + brl(d.subtotal);
-  if(d.descontoPct){ msg += "\n" + linhaDesconto(d); }
-  msg += "\nFrete: " + textoFrete(d.frete) + "\nTotal: " + brl(d.totalFinal);
-  window.open("https://wa.me/" + WHATSAPP.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank");
+function numeroLojaOk(){ return WHATSAPP.replace(/\D/g, "").replace(/0/g, "").length > 2; }
+
+function textoFalta(itens){
+  return (itens || []).map(function(i){ return i.nome + " (disponível: " + i.disponivel + ")"; }).join(", ");
 }
 
-/* Envia o pedido para a planilha. Não repete o mesmo pedido (mesmo cliente, itens, total e pagamento)
-   se ele já foi registrado nos últimos 30 minutos. */
-var pedidoRegistrado = { ass: "", t: 0 };
-
-function assinaturaPedido(d){
-  return [d.tel, d.itens, d.totalFinal.toFixed(2), d.pagamento].join("|");
+function avisoEstoque(itens){
+  alert("Alguns produtos não têm estoque suficiente: " + textoFalta(itens) + ". Ajuste as quantidades e tente de novo.");
+  carregarProdutosPlanilha(false);
 }
 
-function registrarPedido(d){
-  if(!URL_PLANILHA) return Promise.resolve(false);
-  var ass = assinaturaPedido(d);
-  if(pedidoRegistrado.ass === ass && Date.now() - pedidoRegistrado.t < 30 * 60 * 1000){
-    return Promise.resolve(true);
-  }
-  var anterior = pedidoRegistrado;
-  pedidoRegistrado = { ass: ass, t: Date.now() };
+var registrados = {};
+function chavePedido(d){ return d.tel + "|" + d.totalFinal.toFixed(2) + "|" + d.itens; }
+
+/* grava o pedido na planilha (e baixa o estoque) uma única vez por pedido */
+function registrarNaPlanilha(d){
+  var k = chavePedido(d);
+  if(!URL_PLANILHA || d.pixId || registrados[k]) return Promise.resolve({ ok: true });
   var corpo = new URLSearchParams({
     nome: d.nome,
     telefone: d.tel,
@@ -772,30 +953,71 @@ function registrarPedido(d){
     produtos: brl(d.subtotal),
     desconto: brl(d.desconto),
     frete: brl(d.frete),
-    total: brl(d.totalFinal)
+    total: brl(d.totalFinal),
+    itensJson: JSON.stringify(d.itensDados)
   });
-  return fetch(URL_PLANILHA, { method: "POST", mode: "no-cors", body: corpo })
-    .then(function(){ return true; })
-    .catch(function(){ pedidoRegistrado = anterior; return false; });
+  return fetch(URL_PLANILHA, { method: "POST", body: corpo })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(j && j.ok){ registrados[k] = true; return j; }
+      return j && j.erro ? j : { falhou: true };
+    })
+    .catch(function(){ return { falhou: true }; });
+}
+
+function urlWhats(d){
+  var msg = "Olá! Quero fazer um pedido.\n\nCliente: " + d.nome +
+    "\nWhatsApp: " + d.tel +
+    "\n\nItens:\n- " + d.lista.join("\n- ") +
+    "\n\nPagamento: " + d.pagamento +
+    (d.pixId ? "\nID do pagamento Pix: " + d.pixId : "") +
+    "\nProdutos: " + brl(d.subtotal);
+  if(d.descontoPct){ msg += "\n" + linhaDesconto(d); }
+  msg += "\nFrete: " + textoFrete(d.frete) + "\nTotal: " + brl(d.totalFinal);
+  return "https://wa.me/" + WHATSAPP.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);
+}
+
+function enviarWhats(){
+  if(!numeroLojaOk()){
+    alert("O número de WhatsApp da loja ainda não foi configurado no arquivo.");
+    return;
+  }
+  var d = dadosPedido();
+  if(!d) return;
+  var url = urlWhats(d);
+  var precisa = URL_PLANILHA && !d.pixId && !registrados[chavePedido(d)];
+  if(!precisa){ window.open(url, "_blank"); return; }
+  var w = window.open("", "_blank"); /* abre já no toque, para o celular não bloquear */
+  registrarNaPlanilha(d).then(function(j){
+    if(j && j.erro === "estoque"){ if(w) w.close(); avisoEstoque(j.itens); return; }
+    if(w){ w.location.href = url; } else { window.location.href = url; }
+  });
 }
 
 function enviarPlanilha(){
   if(!URL_PLANILHA){ alert("Envio para a planilha ainda não configurado."); return; }
   var d = dadosPedido();
   if(!d) return;
-  registrarPedido(d).then(function(ok){
-    if(ok){
-      alert("Pedido registrado na loja! Obrigado.");
-      carrinho = {}; fechar("mPedido"); render();
-    } else {
-      alert("Não foi possível enviar. Tente pelo WhatsApp.");
-    }
+  registrarNaPlanilha(d).then(function(j){
+    if(j && j.erro === "estoque"){ avisoEstoque(j.itens); return; }
+    if(j && j.falhou){ alert("Não foi possível enviar. Tente pelo WhatsApp."); return; }
+    alert("Pedido enviado para a loja! Obrigado.");
+    carrinho = {}; fechar("mPedido"); render();
   });
+}
+
+/* código Pix copia e cola deste pedido (some depois que o pagamento é confirmado) */
+function codigoPixDoPedido(d){
+  if(d.metodo !== "pix" || d.pixId) return "";
+  var chave = d.totalFinal.toFixed(2) + "|" + d.tel;
+  if(pixSessao && pixSessao.qr && pixSessao.chave === chave && !pixSessao.falhou){ return pixSessao.qr; }
+  return gerarPixPayload(d.totalFinal);
 }
 
 function limparTexto(s){ return String(s).replace(/[^\x20-\x7E\u00A0-\u00FF]/g, ""); }
 
-function montarPDF(d){
+function montarPDF(d, fotos){
+  fotos = fotos || {};
   var J = window.jspdf.jsPDF;
   var doc = new J({ unit: "mm", format: "a4" });
   var W = 210, ml = 15, dir = W - 15, y = 20;
@@ -805,9 +1027,11 @@ function montarPDF(d){
   function negrito(on){ doc.setFont("helvetica", on ? "bold" : "normal"); }
   function cab(){
     negrito(true); doc.setFontSize(10);
-    doc.text("Produto", ml, y);
-    doc.text("Qtd", 118, y, { align: "right" });
-    doc.text("Valor unit.", 150, y, { align: "right" });
+    doc.text("Foto", ml, y);
+    doc.text("Cód.", 32, y);
+    doc.text("Produto", 52, y);
+    doc.text("Qtd", 128, y, { align: "right" });
+    doc.text("Valor unit.", 160, y, { align: "right" });
     doc.text("Subtotal", dir, y, { align: "right" });
     doc.line(ml, y + 2, dir, y + 2);
     y += 8; negrito(false);
@@ -823,20 +1047,31 @@ function montarPDF(d){
   y += 4;
 
   cab(); doc.setFontSize(10);
+  var primeira = true;
   for(var id in carrinho){
     var p = produtos.find(function(x){ return String(x.id) === String(id); });
     if(!p) continue;
-    var nomeLinhas = doc.splitTextToSize(limparTexto(p.nome), 90);
-    var h = nomeLinhas.length * 5;
-    if(y + h > 270){ doc.addPage(); y = 20; cab(); doc.setFontSize(10); }
-    doc.text(nomeLinhas, ml, y);
-    doc.text(String(carrinho[id]), 118, y, { align: "right" });
-    doc.text(brl(p.venda), 150, y, { align: "right" });
+    var foto = fotos[id];
+    var nomeLinhas = doc.splitTextToSize(limparTexto(p.nome), 62);
+    var h = Math.max(nomeLinhas.length * 5, foto ? 14 : 5);
+    if(y + h > 270){ doc.addPage(); y = 20; cab(); doc.setFontSize(10); primeira = true; }
+    if(!primeira){
+      doc.setDrawColor(170); doc.setLineWidth(0.2);
+      doc.line(ml, y - 6.5, dir, y - 6.5);
+      doc.setDrawColor(0);
+    }
+    primeira = false;
+    if(foto){ try { doc.addImage(foto, "JPEG", ml, y - 4, 13, 13); } catch(e){} }
+    doc.text(doc.splitTextToSize(limparTexto(p.codigo || "-"), 18)[0], 32, y);
+    doc.text(nomeLinhas, 52, y);
+    doc.text(String(carrinho[id]), 128, y, { align: "right" });
+    doc.text(brl(p.venda), 160, y, { align: "right" });
     doc.text(brl(p.venda * carrinho[id]), dir, y, { align: "right" });
-    y += h + 2;
+    y += h + 5;
   }
 
   checa(50);
+  y -= 3;
   doc.line(ml, y, dir, y); y += 7; doc.setFontSize(11);
   doc.text("Produtos:", 150, y, { align: "right" }); doc.text(brl(d.subtotal), dir, y, { align: "right" }); y += 6;
   if(d.descontoPct){
@@ -850,6 +1085,21 @@ function montarPDF(d){
   negrito(false); doc.setFontSize(11);
   doc.text("Pagamento: " + limparTexto(d.pagamentoBase), ml, y); y += 6;
   if(PIX_CHAVE && d.metodo === "pix"){ doc.text("Chave Pix: " + limparTexto(PIX_CHAVE), ml, y); y += 6; }
+  var codigoPix = codigoPixDoPedido(d);
+  var qrPix = codigoPix ? gerarQrImagem(codigoPix) : null;
+  if(qrPix){
+    checa(60);
+    y += 2;
+    negrito(true); doc.setFontSize(11);
+    doc.text("Pix: pague pelo QR Code ou pelo copia e cola", ml, y); y += 4;
+    try { doc.addImage(qrPix.src, "PNG", ml, y, 45, 45); } catch(e){}
+    negrito(false); doc.setFontSize(9);
+    doc.text("Valor: " + brl(d.totalFinal), 65, y + 4);
+    doc.setFont("courier", "normal"); doc.setFontSize(7);
+    doc.text(doc.splitTextToSize(codigoPix, 125), 65, y + 10);
+    doc.setFont("helvetica", "normal");
+    y += 49;
+  }
   y += 4; doc.setFontSize(9);
   doc.text("Envie este PDF para o WhatsApp da loja para confirmar o pedido.", ml, y);
   return doc;
@@ -883,9 +1133,12 @@ function imprimirPedido(d){
   for(var id in carrinho){
     var p = produtos.find(function(x){ return String(x.id) === String(id); });
     if(!p) continue;
-    linhas += "<tr><td>" + esc(p.nome) + "</td><td>" + carrinho[id] + "</td><td>" + brl(p.venda) + "</td><td>" + brl(p.venda * carrinho[id]) + "</td></tr>";
+    linhas += "<tr><td>" + (p.codigo ? esc(p.codigo) + " - " : "") + esc(p.nome) + "</td><td>" + carrinho[id] + "</td><td>" + brl(p.venda) + "</td><td>" + brl(p.venda * carrinho[id]) + "</td></tr>";
   }
   var hoje = new Date().toLocaleDateString("pt-BR");
+  var codigoPixImp = codigoPixDoPedido(d);
+  var qrImp = codigoPixImp ? gerarQrImagem(codigoPixImp) : null;
+  var qrHtml = qrImp ? "<p><b>Pix: pague pelo QR Code ou pelo copia e cola</b><br><img src='" + qrImp.src + "' width='170' height='170'><br><small style='word-break:break-all'>" + esc(codigoPixImp) + "</small></p>" : "";
   $("pedido").innerHTML =
     "<h2>" + esc(LOJA) + " - Pedido</h2>" +
     "<p>Data: " + hoje + "<br>Cliente: " + esc(d.nome) + "<br>WhatsApp: " + esc(d.tel) + "</p>" +
@@ -897,26 +1150,58 @@ function imprimirPedido(d){
     "<h3>Total: " + brl(d.totalFinal) + "</h3>" +
     "<p>Pagamento: " + esc(d.pagamentoBase) + "</p>" +
     (PIX_CHAVE && d.metodo === "pix" ? "<p>Chave Pix: " + esc(PIX_CHAVE) + "</p>" : "") +
+    qrHtml +
     "<p><small>Envie este PDF para o WhatsApp da loja para confirmar o pedido.</small></p>";
   fechar("mPedido");
   setTimeout(function(){ window.print(); }, 100);
 }
 
+/* baixa a foto do produto para entrar no PDF (se o site da foto não deixar, o PDF sai sem a foto) */
+function carregarFoto(url){
+  return new Promise(function(resolve){
+    if(!url){ resolve(null); return; }
+    var feito = false;
+    var fim = function(v){ if(!feito){ feito = true; clearTimeout(t); resolve(v); } };
+    var t = setTimeout(function(){ fim(null); }, 4000);
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var k = Math.min(1, 160 / Math.max(img.width, img.height));
+        var c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        var ctx = c.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        fim(c.toDataURL("image/jpeg", 0.8));
+      } catch(e){ fim(null); }
+    };
+    img.onerror = function(){ fim(null); };
+    if(!/^data:/i.test(url)){ img.crossOrigin = "anonymous"; }
+    img.src = url;
+  });
+}
+
 function gerarPDF(){
   var d = dadosPedido();
   if(!d) return;
-  registrarPedido(d);
-  if(window.jspdf && window.jspdf.jsPDF){
-    try {
-      var doc = montarPDF(d);
-      var nomeArq = "pedido-" + limparTexto(d.nome).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".pdf";
-      entregarPDF(doc, nomeArq);
-      fechar("mPedido");
-      return;
-    } catch(e){}
-  }
-  /* sem internet para carregar a biblioteca: usa a impressão do navegador */
-  imprimirPedido(d);
+  if(!(window.jspdf && window.jspdf.jsPDF)){ imprimirPedido(d); return; }
+  $("msgPdf").textContent = "Gerando o PDF...";
+  var ids = Object.keys(carrinho);
+  Promise.all(ids.map(function(id){
+    var p = produtos.find(function(x){ return String(x.id) === String(id); });
+    return carregarFoto(p ? p.foto : "");
+  })).then(function(imgs){
+    var fotos = {};
+    ids.forEach(function(id, i){ fotos[id] = imgs[i]; });
+    var doc = montarPDF(d, fotos);
+    var nomeArq = "pedido-" + limparTexto(d.nome).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".pdf";
+    entregarPDF(doc, nomeArq);
+    $("msgPdf").textContent = "";
+    fechar("mPedido");
+  }).catch(function(){
+    $("msgPdf").textContent = "";
+    imprimirPedido(d);
+  });
 }
 
 /* ---------- área da loja ---------- */
@@ -993,8 +1278,9 @@ function addManual(){
   var venda = parseFloat($("aPreco").value);
   var foto = $("aFoto").value.trim();
   if(!nome || !(venda > 0)){ alert("Informe nome e preço."); return; }
-  produtos.push({ id: Date.now(), nome: nome, venda: venda, foto: foto });
+  produtos.push({ id: Date.now(), nome: nome, venda: venda, foto: foto, codigo: $("aCodigo").value.trim() });
   salvarProdutos();
+  $("aCodigo").value = "";
   $("aNome").value = ""; $("aPreco").value = ""; $("aFoto").value = "";
   renderAdmin(); render();
 }
@@ -1038,7 +1324,8 @@ function apagarProdutos(){
 }
 
 function exportarLista(){
-  var txt = "const PRODUTOS_FIXOS = " + JSON.stringify(produtos, null, 2) + ";";
+  var limpos = produtos.map(function(p){ var c = {}; for(var k in p){ if(k !== "estoque") c[k] = p[k]; } return c; });
+  var txt = "const PRODUTOS_FIXOS = " + JSON.stringify(limpos, null, 2) + ";";
   var blob = new Blob([txt], { type: "text/plain" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1087,6 +1374,294 @@ function salvarFaixas(){
     .catch(function(){ alert("Não foi possível enviar."); });
 }
 
+/* ---------- garimpo de produtos (dentro da Área da loja) ---------- */
+const G_IDEIAS = ["plug adaptador tomada","adaptador 3 pinos","capinha celular","película celular","cabo usb tipo c","cabo lightning","carregador tomada usb","suporte celular carro","organizador gaveta","organizador de cabos","fita led","lanterna led","extensão elétrica","ganchos adesivos","pote hermético","squeeze","mouse pad","luminária de mesa","porta temperos","porta joias"];
+
+var gItens = [];
+try { gItens = JSON.parse(localStorage.getItem("cat_garimpo") || "[]"); } catch(e){ gItens = []; }
+function gGuardar(){
+  try { localStorage.setItem("cat_garimpo", JSON.stringify(gItens)); }
+  catch(e){ alert("O navegador não tem mais espaço para guardar. Exporte o backup e use links de imagem em vez de fotos do aparelho."); }
+}
+
+function abrirGarimpo(){
+  fechar("mAdmin");
+  $("gIdeias").innerHTML = G_IDEIAS.map(function(i){ return '<span class="gchip" onclick="gUsarIdeia(this.textContent)">' + esc(i) + '</span>'; }).join("");
+  gPreencherTaxas();
+  gRender();
+  abrir("mGarimpo");
+}
+function fecharGarimpo(){ fechar("mGarimpo"); abrirAdminLiberado(); }
+
+/* busca */
+function gUrlBusca(onde, termo){
+  var t = termo.trim();
+  if(onde === "ml") return "https://lista.mercadolivre.com.br/" + encodeURIComponent(t).replace(/%20/g, "-") + "_OrderId_PRICE_NoIndex_True";
+  return "https://shopee.com.br/search?keyword=" + encodeURIComponent(t) + "&sortBy=price&order=asc";
+}
+function gAbrirBusca(onde){
+  var t = $("gBusca").value.trim();
+  if(!t){ alert("Digite o nome do produto."); return; }
+  window.open(gUrlBusca(onde, t), "_blank");
+}
+function gUsarIdeia(t){ $("gBusca").value = t; $("gNome").value = t; }
+
+/* imagem */
+var gFotoArquivo = "";
+function gFotoValida(u){ return /^https?:\/\//i.test(u) || /^data:image\//i.test(u); }
+function gFotoAtual(){ return gFotoArquivo || $("gFoto").value.trim(); }
+function gMostrarPrev(){
+  var u = gFotoAtual(), el = $("gPrev");
+  if(u && gFotoValida(u)){ el.src = u; el.style.display = "inline-block"; } else { el.style.display = "none"; }
+}
+function gLimparFoto(){ gFotoArquivo = ""; $("gFoto").value = ""; $("gArqFoto").value = ""; gMostrarPrev(); }
+function gLerFoto(e){
+  var f = e.target.files[0];
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var k = Math.min(1, 500 / Math.max(img.width, img.height));
+      var c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      var ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      gFotoArquivo = c.toDataURL("image/jpeg", 0.75);
+      $("gFoto").value = "";
+      gMostrarPrev();
+    };
+    img.onerror = function(){ alert("Não consegui abrir essa imagem."); };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+/* taxas e cálculo (as taxas do Mercado Pago entram sozinhas em todo produto) */
+var G_TAXAS = { pix: 0.99, cartao: 4.98, dinheiro: 0 };
+try {
+  var gTx = JSON.parse(localStorage.getItem("cat_taxas") || "null");
+  if(gTx){
+    ["pix", "cartao", "dinheiro"].forEach(function(k){
+      if(typeof gTx[k] === "number" && gTx[k] >= 0 && gTx[k] < 100){ G_TAXAS[k] = gTx[k]; }
+    });
+  }
+} catch(e){}
+
+function gDescMax(){
+  var m = 0;
+  FAIXAS_PIX.forEach(function(f){ if(f.pct > m) m = f.pct; });
+  return m;
+}
+
+/* cenários: o cartão paga o preço cheio; Pix e dinheiro podem ter o desconto máximo */
+function gCenarios(extra){
+  var d = gDescMax();
+  return [
+    { nome: "Cartão", taxa: G_TAXAS.cartao + extra, desc: 0 },
+    { nome: "Pix", taxa: G_TAXAS.pix + extra, desc: d },
+    { nome: "Dinheiro", taxa: G_TAXAS.dinheiro + extra, desc: d }
+  ];
+}
+
+function gCalcular(custo, frete, extra, venda){
+  var ct = custo + frete;
+  var cen = gCenarios(extra).map(function(c){
+    var preco = venda * (1 - c.desc / 100);
+    var lucro = preco - ct - preco * c.taxa / 100;
+    return { nome: c.nome, desc: c.desc, preco: preco, lucro: lucro, margem: preco > 0 ? lucro / preco : 0 };
+  });
+  var pior = cen.reduce(function(a, b){ return b.margem < a.margem ? b : a; });
+  return { custoTotal: ct, cen: cen, pior: pior, lucro: pior.lucro, margem: pior.margem };
+}
+
+function gClasse(m){ return m >= 0.4 ? "gverde" : (m >= 0.2 ? "glaranja" : "gvermelho"); }
+function gPct(m){ return (m * 100).toFixed(1).replace(".", ",") + "%"; }
+function gLerForm(){
+  return {
+    custo: parseFloat($("gCusto").value) || 0,
+    frete: parseFloat($("gFrete").value) || 0,
+    taxa: parseFloat($("gTaxa").value) || 0,
+    venda: parseFloat($("gVenda").value) || 0,
+    alvo: parseFloat($("gAlvo").value) || 40
+  };
+}
+
+function gTextoCenarios(r){
+  return r.cen.map(function(c){
+    var nome = c.nome + (c.desc ? " (-" + c.desc + "%)" : "");
+    return nome + ": <b>" + brl(c.lucro) + "</b> (" + gPct(c.margem) + ")";
+  }).join(" · ");
+}
+
+function gPrevia(){
+  var f = gLerForm();
+  if(!f.venda){ $("gPrevia").textContent = ""; return; }
+  var r = gCalcular(f.custo, f.frete, f.taxa, f.venda);
+  $("gPrevia").innerHTML = "Lucro por venda: " + gTextoCenarios(r) +
+    "<br>Pior caso: <span class='gm " + gClasse(r.margem) + "'>" + gPct(r.margem) + "</span>" +
+    (r.lucro < 0 ? " <b style='color:#dc2626'>PREJUÍZO se o cliente usar " + r.pior.nome + " com o desconto máximo</b>" : "");
+}
+
+/* preço mínimo que mantém a margem desejada mesmo no pior cenário */
+function gSugerir(){
+  var f = gLerForm();
+  if(f.custo <= 0){ alert("Informe o custo."); return; }
+  var ct = f.custo + f.frete, melhor = 0, ok = true;
+  gCenarios(f.taxa).forEach(function(c){
+    var den = (1 - c.desc / 100) * (1 - c.taxa / 100 - f.alvo / 100);
+    if(den <= 0){ ok = false; return; }
+    melhor = Math.max(melhor, ct / den);
+  });
+  if(!ok){ alert("A margem desejada, as taxas e o desconto passam de 100%. Diminua a margem."); return; }
+  $("gVenda").value = (Math.ceil(melhor * 100) / 100).toFixed(2);
+  gPrevia();
+}
+
+function gPreencherTaxas(){
+  $("gTxPix").value = G_TAXAS.pix;
+  $("gTxCartao").value = G_TAXAS.cartao;
+  $("gTxDinheiro").value = G_TAXAS.dinheiro;
+}
+
+function gSalvarTaxas(){
+  var novo = {
+    pix: parseFloat($("gTxPix").value),
+    cartao: parseFloat($("gTxCartao").value),
+    dinheiro: parseFloat($("gTxDinheiro").value)
+  };
+  for(var k in novo){
+    if(!(novo[k] >= 0 && novo[k] < 100)){ alert("Confira as taxas: use números entre 0 e 99."); return; }
+  }
+  G_TAXAS = novo;
+  try { localStorage.setItem("cat_taxas", JSON.stringify(novo)); } catch(e){}
+  gPrevia(); gRender();
+  alert("Taxas salvas. Todos os produtos foram recalculados.");
+}
+
+/* lista */
+function gSalvar(){
+  var nome = $("gNome").value.trim();
+  var f = gLerForm();
+  if(!nome){ alert("Informe o nome do produto."); return; }
+  if(f.custo <= 0 || f.venda <= 0){ alert("Informe o custo e o preço de venda."); return; }
+  var foto = gFotoAtual();
+  if(foto && !gFotoValida(foto)){ alert("O link da imagem precisa começar com http:// ou https://"); return; }
+  gItens.push({ id: Date.now(), nome: nome, loja: $("gLoja").value, link: $("gLink").value.trim(),
+    custo: f.custo, frete: f.frete, taxa: f.taxa, venda: f.venda, foto: foto });
+  gGuardar();
+  ["gNome", "gLink", "gCusto", "gVenda"].forEach(function(id){ $(id).value = ""; });
+  gLimparFoto();
+  $("gPrevia").textContent = "";
+  gRender();
+}
+
+function gRemover(id){
+  if(!confirm("Remover este produto da lista do garimpo?")) return;
+  gItens = gItens.filter(function(x){ return x.id !== id; });
+  gGuardar(); gRender();
+}
+
+function gSetFoto(id, url){
+  url = url.trim();
+  if(url && !gFotoValida(url)){ alert("O link da imagem precisa começar com http:// ou https://"); return; }
+  var x = gItens.find(function(i){ return i.id === id; });
+  if(x){ x.foto = url; gGuardar(); gRender(); }
+}
+
+/* coloca na vitrine só o nome, o preço de venda e a imagem (nunca o custo) */
+function gParaCatalogo(id){
+  var x = gItens.find(function(i){ return i.id === id; });
+  if(!x) return;
+  var rr = gCalcular(x.custo, x.frete, x.taxa || 0, x.venda);
+  if(rr.lucro < 0 && !confirm("Atenção: esse produto dá PREJUÍZO se o cliente pagar no " + rr.pior.nome + " com o desconto máximo. Colocar no catálogo mesmo assim?")) return;
+  var ja = produtos.find(function(p){ return p.nome === x.nome; });
+  if(ja){ ja.venda = x.venda; if(x.foto){ ja.foto = x.foto; } }
+  else { produtos.push({ id: Date.now(), nome: x.nome, venda: x.venda, foto: x.foto || "" }); }
+  salvarProdutos();
+  render();
+  gRender();
+  alert((ja ? "Produto atualizado" : "Produto colocado") + " no catálogo desta tela. Para os clientes verem, use \"Enviar produtos para a planilha\" (ou \"Exportar lista\") na Área da loja.");
+}
+
+function gLinkSeguro(u){ return /^https?:\/\//i.test(u) ? u : ""; }
+
+function gRender(){
+  var f = $("gFiltro").value.toLowerCase(), ord = $("gOrdem").value;
+  var lista = gItens.filter(function(x){ return x.nome.toLowerCase().indexOf(f) !== -1; }).map(function(x){
+    return { x: x, r: gCalcular(x.custo, x.frete, x.taxa || 0, x.venda) };
+  });
+  lista.sort(function(a, b){
+    if(ord === "lucro") return b.r.lucro - a.r.lucro;
+    if(ord === "recente") return b.x.id - a.x.id;
+    return b.r.margem - a.r.margem;
+  });
+  var soma = 0;
+  lista.forEach(function(o){ soma += o.r.margem; });
+  $("gResumo").innerHTML = lista.length
+    ? lista.length + " produto(s). Margem média no pior caso: <b>" + gPct(soma / lista.length) + "</b>"
+    : "Nenhum produto salvo ainda.";
+  $("gLista").innerHTML = lista.map(function(o){
+    var x = o.x, r = o.r, lk = gLinkSeguro(x.link);
+    var noCat = produtos.some(function(p){ return p.nome === x.nome; });
+    var temData = /^data:image\//i.test(x.foto || "");
+    return '<div class="gprod"><div style="display:flex;gap:8px;justify-content:space-between;align-items:flex-start">' +
+      '<div style="display:flex;gap:8px;align-items:flex-start">' +
+        (x.foto ? '<img src="' + esc(x.foto) + '" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none;background:#e5e7eb" onerror="this.style.display=\'none\'">' : '') +
+        '<div><b>' + esc(x.nome) + '</b><br><small>' + esc(x.loja) + (lk ? ' · <a href="' + esc(lk) + '" target="_blank" rel="noopener">abrir link</a>' : '') + '</small></div></div>' +
+      '<span class="gm ' + gClasse(r.margem) + '">' + (r.lucro < 0 ? 'PREJUÍZO' : gPct(r.margem)) + '</span></div>' +
+      '<div class="msg">Custo + frete: ' + brl(r.custoTotal) + ' · Venda: <b>' + brl(x.venda) + '</b></div>' +
+      '<div class="msg">Lucro por venda: ' + gTextoCenarios(r) + '</div>' +
+      '<input placeholder="' + (temData ? 'Foto do aparelho salva (cole um link para trocar)' : 'Link da imagem') + '" value="' + esc(temData ? "" : (x.foto || "")) + '" onchange="gSetFoto(' + Number(x.id) + ', this.value)">' +
+      '<button class="gr" onclick="gParaCatalogo(' + Number(x.id) + ')">' + (noCat ? 'Atualizar no catálogo' : 'Colocar no catálogo') + '</button>' +
+      '<button class="rd" onclick="gRemover(' + Number(x.id) + ')">Remover</button>' +
+      (noCat ? ' <small>✓ no catálogo</small>' : '') + '</div>';
+  }).join("");
+}
+
+/* backup (mesmo formato do garimpo.html) */
+function gExportar(){
+  var dados = gItens.map(function(x){
+    return { id: x.id, nome: x.nome, venda: x.venda, custo: x.custo, frete: x.frete, taxa: x.taxa, loja: x.loja, link: x.link, foto: x.foto || "" };
+  });
+  var blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "garimpo-backup.json";
+  a.click();
+}
+
+function gImportar(e){
+  var file = e.target.files[0];
+  if(!file) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var dados = JSON.parse(r.result);
+      if(!Array.isArray(dados)) throw new Error("formato");
+      var novos = 0;
+      dados.forEach(function(d, i){
+        var venda = parseFloat(d.venda), custo = parseFloat(d.custo);
+        if(!d.nome || !(venda > 0)) return;
+        var ja = gItens.find(function(x){ return x.nome === d.nome; });
+        var obj = { nome: d.nome, loja: d.loja || "Outro", link: d.link || "", custo: custo || 0,
+                    frete: parseFloat(d.frete) || 0, taxa: parseFloat(d.taxa) || 0, venda: venda };
+        var fotoImp = d.foto || d.imagem || "";
+        if(fotoImp && gFotoValida(fotoImp)){ obj.foto = fotoImp; }
+        if(ja){ Object.assign(ja, obj); }
+        else { obj.id = Date.now() + i; gItens.push(obj); novos++; }
+      });
+      gGuardar(); gRender();
+      alert("Backup importado: " + novos + " produto(s) novo(s).");
+    } catch(err){
+      alert("Arquivo inválido. Use o garimpo-backup.json.");
+    }
+    e.target.value = "";
+  };
+  r.readAsText(file);
+}
+
 /* ---------- alterar a senha da loja ---------- */
 function trocarSenha(){
   var atual = $("senhaLoja").value, nova = $("senhaNova").value, nova2 = $("senhaNova2").value;
@@ -1131,7 +1706,7 @@ function mapearProdutosPlanilha(lista){
     var id = idPorNome(p.nome);
     while(usados[id]){ id++; }
     usados[id] = true;
-    out.push({ id: id, nome: String(p.nome), venda: venda, foto: p.foto || "" });
+    out.push({ id: id, codigo: p.codigo || "", nome: String(p.nome), venda: venda, foto: p.foto || "", estoque: typeof p.estoque === "number" ? p.estoque : null });
   });
   return out;
 }
@@ -1148,7 +1723,10 @@ function carregarProdutosPlanilha(avisar){
       if(novos.length){
         produtos = novos;
         Object.keys(carrinho).forEach(function(id){
-          if(!produtos.some(function(p){ return String(p.id) === String(id); })) delete carrinho[id];
+          var p = produtos.find(function(x){ return String(x.id) === String(id); });
+          if(!p){ delete carrinho[id]; return; }
+          var est = estoqueDe(p);
+          if(est !== null && carrinho[id] > est){ if(est > 0){ carrinho[id] = est; } else { delete carrinho[id]; } }
         });
         render();
         if(avisar){ renderAdmin(); alert(novos.length + " produto(s) carregado(s) da planilha."); }
@@ -1167,7 +1745,7 @@ function enviarProdutosPlanilha(){
   var lista = produtos.map(function(p){
     var foto = p.foto || "";
     if(/^data:/i.test(foto)){ foto = ""; semFoto++; }
-    return { nome: p.nome, venda: p.venda, foto: foto };
+    return { codigo: p.codigo || "", nome: p.nome, venda: p.venda, foto: foto };
   });
   if(!lista.length){ alert("Não há produtos para enviar."); return; }
   if(!confirm("Isso troca a aba Produtos da planilha por esta lista de " + lista.length + " produto(s). Continuar?")) return;
@@ -1181,256 +1759,103 @@ function enviarProdutosPlanilha(){
     .catch(function(){ alert("Não foi possível enviar."); });
 }
 
-/* ---------- garimpo de produtos (dentro da área da loja) ---------- */
-const G_IDEIAS = ["plug adaptador tomada","adaptador 3 pinos","capinha celular","película celular","cabo usb tipo c","cabo lightning","carregador tomada usb","suporte celular carro","organizador gaveta","organizador de cabos","fita led","lanterna led","extensão elétrica","ganchos adesivos","pote hermético","squeeze","mouse pad","luminária de mesa","porta temperos","porta joias"];
-
-var gItens = [];
-try { gItens = JSON.parse(localStorage.getItem("garimpo_itens") || "[]"); } catch(e){ gItens = []; }
-if(!Array.isArray(gItens)) gItens = [];
-
-function gGuardar(){
-  try { localStorage.setItem("garimpo_itens", JSON.stringify(gItens)); }
-  catch(e){ alert("O navegador não tem mais espaço para guardar. Exporte o backup e use links de imagem em vez de fotos do aparelho."); }
+/* ---------- chat discreto: dúvidas pelo WhatsApp ---------- */
+function abrirChat(){
+  if(!numeroLojaOk()){ alert("O WhatsApp da loja ainda não foi configurado."); return; }
+  var msg = "Olá! Tenho uma dúvida sobre o catálogo da " + LOJA + ".";
+  window.open("https://wa.me/" + WHATSAPP.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank");
 }
 
-function abrirGarimpo(){
-  if(!adminLiberado) return;
-  $("gIdeias").innerHTML = G_IDEIAS.map(function(i){
-    return '<span class="gchip" onclick="gUsarIdeia(this.textContent)">' + esc(i) + '</span>';
-  }).join("");
-  gRender();
-  abrir("mGarimpo");
+function ajustarChat(){
+  var b = $("barraCarrinho"), c = $("btnChat");
+  if(!b || !c) return;
+  c.style.bottom = (b.style.display === "none" ? 20 : b.offsetHeight + 12) + "px";
 }
 
-/* busca */
-function gUrlBusca(onde, termo){
-  var t = termo.trim();
-  if(onde === "ml"){
-    return "https://lista.mercadolivre.com.br/" + encodeURIComponent(t).replace(/%20/g, "-") + "_OrderId_PRICE_NoIndex_True";
-  }
-  return "https://shopee.com.br/search?keyword=" + encodeURIComponent(t) + "&sortBy=price&order=asc";
-}
-function gAbrirBusca(onde){
-  var t = $("gBusca").value.trim();
-  if(!t){ alert("Digite o nome do produto."); return; }
-  window.open(gUrlBusca(onde, t), "_blank", "noopener");
-}
-function gUsarIdeia(t){ $("gBusca").value = t; $("gNome").value = t; }
-
-/* imagem */
-var gFotoArquivo = "";
-function gFotoValida(u){ return /^https?:\/\//i.test(u) || /^data:image\//i.test(u); }
-function gFotoAtual(){ return gFotoArquivo || $("gFoto").value.trim(); }
-function gMostrarPrev(){
-  var u = gFotoAtual(), el = $("gPrev");
-  if(u && gFotoValida(u)){ el.src = u; el.style.display = "inline-block"; }
-  else { el.style.display = "none"; }
-}
-function gLimparFoto(){
-  gFotoArquivo = "";
-  $("gFoto").value = "";
-  $("gArqFoto").value = "";
-  gMostrarPrev();
-}
-function gLerFoto(e){
-  var f = e.target.files[0];
-  if(!f) return;
-  var r = new FileReader();
-  r.onload = function(){
-    var img = new Image();
-    img.onload = function(){
-      var k = Math.min(1, 500 / Math.max(img.width, img.height));
-      var c = document.createElement("canvas");
-      c.width = Math.round(img.width * k);
-      c.height = Math.round(img.height * k);
-      var ctx = c.getContext("2d");
-      ctx.fillStyle = "#fff";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-      gFotoArquivo = c.toDataURL("image/jpeg", 0.75);
-      $("gFoto").value = "";
-      gMostrarPrev();
-    };
-    img.onerror = function(){ alert("Não consegui abrir essa imagem."); };
-    img.src = r.result;
-  };
-  r.readAsDataURL(f);
-}
-
-/* cálculo */
-function gCalcular(custo, frete, taxa, venda){
-  var tot = custo + frete;
-  var lucro = venda - tot - venda * taxa / 100;
-  return { custoTotal: tot, lucro: lucro, margem: venda > 0 ? lucro / venda : 0 };
-}
-function gClasse(m){ return m >= 0.4 ? "gverde" : (m >= 0.2 ? "glaranja" : "gvermelho"); }
-function gPct(m){ return (m * 100).toFixed(1).replace(".", ",") + "%"; }
-function gLerForm(){
-  return {
-    custo: parseFloat($("gCusto").value) || 0,
-    frete: parseFloat($("gFrete").value) || 0,
-    taxa: parseFloat($("gTaxa").value) || 0,
-    venda: parseFloat($("gVenda").value) || 0,
-    alvo: parseFloat($("gAlvo").value) || 40
-  };
-}
-function gPrevia(){
-  var f = gLerForm();
-  if(!f.venda){ $("gPreviaTxt").textContent = ""; return; }
-  var r = gCalcular(f.custo, f.frete, f.taxa, f.venda);
-  $("gPreviaTxt").innerHTML = "Lucro: <b>" + brl(r.lucro) + "</b> &nbsp; Margem: <span class='gm " + gClasse(r.margem) + "'>" + gPct(r.margem) + "</span>";
-}
-function gSugerir(){
-  var f = gLerForm();
-  var div = 1 - f.alvo / 100 - f.taxa / 100;
-  if(f.custo <= 0){ alert("Informe o custo."); return; }
-  if(div <= 0){ alert("Margem e taxa somam 100% ou mais. Diminua um deles."); return; }
-  $("gVenda").value = ((f.custo + f.frete) / div).toFixed(2);
-  gPrevia();
-}
-
-/* lista */
-function gSalvar(){
-  var nome = $("gNome").value.trim();
-  var f = gLerForm();
-  if(!nome){ alert("Informe o nome do produto."); return; }
-  if(f.custo <= 0 || f.venda <= 0){ alert("Informe o custo e o preço de venda."); return; }
-  var foto = gFotoAtual();
-  if(foto && !gFotoValida(foto)){ alert("O link da imagem precisa começar com http:// ou https://"); return; }
-  gItens.push({
-    id: Date.now(), nome: nome, loja: $("gLoja").value, link: $("gLink").value.trim(),
-    custo: f.custo, frete: f.frete, taxa: f.taxa, venda: f.venda, foto: foto
-  });
-  gGuardar();
-  ["gNome", "gLink", "gCusto", "gVenda"].forEach(function(id){ $(id).value = ""; });
-  gLimparFoto();
-  $("gPreviaTxt").textContent = "";
-  gRender();
-}
-
-function gRemover(id){
-  if(!confirm("Remover este produto da lista do garimpo? (Ele continua no catálogo, se já foi enviado.)")) return;
-  gItens = gItens.filter(function(x){ return x.id !== id; });
-  gGuardar(); gRender();
-}
-
-function gSetFoto(id, url){
-  url = url.trim();
-  if(url && !gFotoValida(url)){ alert("O link da imagem precisa começar com http:// ou https://"); return; }
-  var x = gItens.find(function(i){ return i.id === id; });
-  if(x){ x.foto = url; gGuardar(); gRender(); }
-}
-
-function gLinkSeguro(u){ return /^https?:\/\//i.test(u) ? u : ""; }
-
-function gNoCatalogo(x){
-  return produtos.some(function(p){ return p.nome === x.nome; });
-}
-
-/* envia o produto para o catálogo: só nome, preço de venda e foto (nunca o custo) */
-function gPassarParaCatalogo(x){
-  var ja = produtos.find(function(p){ return p.nome === x.nome; });
-  if(ja){
-    ja.venda = x.venda;
-    if(x.foto) ja.foto = x.foto;
-    return false;
-  }
-  produtos.push({ id: Date.now() + Math.floor(Math.random() * 1000), nome: x.nome, venda: x.venda, foto: x.foto || "" });
-  return true;
-}
-
-function gEnviar(id){
-  var x = gItens.find(function(i){ return i.id === id; });
-  if(!x) return;
-  var novo = gPassarParaCatalogo(x);
-  salvarProdutos(); renderAdmin(); render(); gRender();
-  alert(novo ? "Produto enviado para o catálogo." : "Esse produto já estava no catálogo. Atualizei o preço de venda" + (x.foto ? " e a foto." : "."));
-}
-
-function gEnviarTodos(){
-  if(!gItens.length){ alert("A lista do garimpo está vazia."); return; }
-  if(!confirm("Enviar " + gItens.length + " produto(s) para o catálogo? Os que já existem têm o preço atualizado.")) return;
-  var novos = 0;
-  gItens.forEach(function(x){ if(gPassarParaCatalogo(x)) novos++; });
-  salvarProdutos(); renderAdmin(); render(); gRender();
-  alert(novos + " produto(s) novo(s) no catálogo. Para publicar na planilha do Google, use \"Enviar produtos para a planilha\" na Área da loja.");
-}
-
-function gRender(){
-  var f = $("gFiltro").value.toLowerCase();
-  var ord = $("gOrdem").value;
-  var lista = gItens.filter(function(x){ return x.nome.toLowerCase().indexOf(f) !== -1; }).map(function(x){
-    return { x: x, r: gCalcular(x.custo, x.frete, x.taxa, x.venda) };
-  });
-  lista.sort(function(a, b){
-    if(ord === "lucro") return b.r.lucro - a.r.lucro;
-    if(ord === "recente") return b.x.id - a.x.id;
-    return b.r.margem - a.r.margem;
-  });
-
-  var soma = 0;
-  lista.forEach(function(o){ soma += o.r.margem; });
-  $("gResumo").innerHTML = lista.length
-    ? lista.length + " produto(s). Margem média: <b>" + gPct(soma / lista.length) + "</b>"
-    : "Nenhum produto salvo ainda.";
-
-  $("gLista").innerHTML = lista.map(function(o){
-    var x = o.x, r = o.r, lk = gLinkSeguro(x.link);
-    var temData = /^data:image\//i.test(x.foto || "");
-    var noCat = gNoCatalogo(x);
-    return '<div class="gprod"><div class="gtopo"><div style="display:flex;gap:8px;align-items:flex-start">' +
-      (x.foto ? '<img src="' + esc(x.foto) + '" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none;background:#e5e7eb" onerror="this.style.display=\'none\'">' : '') +
-      '<div><b>' + esc(x.nome) + '</b><br><small>' + esc(x.loja) +
-      (lk ? ' - <a href="' + esc(lk) + '" target="_blank" rel="noopener">abrir link</a>' : '') + '</small>' +
-      (noCat ? '<br><span class="gno">já está no catálogo</span>' : '') + '</div></div>' +
-      '<span class="gm ' + gClasse(r.margem) + '">' + gPct(r.margem) + '</span></div>' +
-      '<div class="gnum">Custo + frete: ' + brl(r.custoTotal) + ' - Venda: <b>' + brl(x.venda) + '</b> - Lucro: <b>' + brl(r.lucro) + '</b></div>' +
-      '<input placeholder="' + (temData ? 'Foto do aparelho salva (cole um link para trocar)' : 'Link da imagem') + '" value="' + esc(temData ? "" : (x.foto || "")) + '" onchange="gSetFoto(' + Number(x.id) + ', this.value)" style="margin-top:6px">' +
-      '<button class="gr" onclick="gEnviar(' + Number(x.id) + ')">' + (noCat ? 'Atualizar no catálogo' : 'Enviar para o catálogo') + '</button>' +
-      '<button class="rd" onclick="gRemover(' + Number(x.id) + ')">Remover</button></div>';
-  }).join("");
-}
-
-/* backup (formato igual ao do garimpo.html, então os dois se entendem) */
-function gExportar(){
-  var dados = gItens.map(function(x){
-    return { id: x.id, nome: x.nome, venda: x.venda, custo: x.custo, frete: x.frete, taxa: x.taxa, loja: x.loja, link: x.link, foto: x.foto || "" };
-  });
-  var blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "garimpo-backup.json";
-  a.click();
-}
-
-function gImportar(e){
-  var file = e.target.files[0];
-  if(!file) return;
-  var r = new FileReader();
-  r.onload = function(){
-    try {
-      var dados = JSON.parse(r.result);
-      if(!Array.isArray(dados)) throw new Error("formato");
-      var novos = 0;
-      dados.forEach(function(d, i){
-        var venda = parseFloat(d.venda), custo = parseFloat(d.custo);
-        if(!d.nome || !(venda > 0)) return;
-        var ja = gItens.find(function(x){ return x.nome === d.nome; });
-        var obj = { nome: String(d.nome), loja: d.loja || "Outro", link: d.link || "", custo: custo || 0,
-                    frete: parseFloat(d.frete) || 0, taxa: parseFloat(d.taxa) || 0, venda: venda };
-        var fotoImp = d.foto || d.imagem || "";
-        if(fotoImp && gFotoValida(fotoImp)){ obj.foto = fotoImp; }
-        if(ja){ Object.assign(ja, obj); }
-        else { obj.id = Date.now() + i; gItens.push(obj); novos++; }
-      });
-      gGuardar(); gRender();
-      alert("Backup importado: " + novos + " produto(s) novo(s).");
-    } catch(err){
-      alert("Arquivo inválido. Use o garimpo-backup.json.");
+/* ---------- relatório de vendas em PDF (Área da loja) ---------- */
+function montarRelatorioPDF(j){
+  var doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" });
+  var ml = 15, dir = 195, y = 20;
+  function nova(){ doc.addPage(); y = 20; }
+  function checa(h){ if(y + h > 280) nova(); }
+  function fonte(neg, tam){ doc.setFont("helvetica", neg ? "bold" : "normal"); doc.setFontSize(tam); }
+  function titulo(t){ checa(16); fonte(true, 13); doc.text(t, ml, y); y += 8; fonte(false, 10); }
+  function tabela(cols, linhas){
+    function cab(){
+      fonte(true, 10);
+      cols.forEach(function(c){ doc.text(c.t, c.x, y, { align: c.a || "left" }); });
+      doc.line(ml, y + 2, dir, y + 2);
+      y += 7; fonte(false, 10);
     }
-    e.target.value = "";
-  };
-  r.readAsText(file);
+    checa(24); cab();
+    linhas.forEach(function(l){
+      if(y > 272){ nova(); cab(); }
+      cols.forEach(function(c, i){
+        var txt = limparTexto(String(l[i] === undefined || l[i] === null ? "" : l[i]));
+        if(c.w){ txt = doc.splitTextToSize(txt, c.w)[0] || ""; }
+        doc.text(txt, c.x, y, { align: c.a || "left" });
+      });
+      y += 6;
+    });
+    y += 4;
+  }
+
+  fonte(true, 18);
+  doc.text(limparTexto(LOJA) + " - Relatório de vendas", ml, y); y += 9;
+  fonte(false, 11);
+  doc.text("Período: " + j.de + " a " + j.ate, ml, y); y += 6;
+  doc.text("Gerado em " + new Date().toLocaleDateString("pt-BR"), ml, y); y += 10;
+
+  var t = j.totais || {};
+  titulo("Resumo");
+  var resumo = [
+    ["Pedidos", String(t.qtd || 0)],
+    ["Produtos vendidos", brl(t.produtos || 0)],
+    ["Descontos dados", brl(t.desconto || 0)],
+    ["Frete cobrado", brl(t.frete || 0)],
+    ["Total vendido", brl(t.total || 0)],
+    ["Ticket médio", brl(t.qtd ? t.total / t.qtd : 0)]
+  ];
+  resumo.forEach(function(r){ doc.text(r[0], ml, y); doc.text(r[1], 100, y, { align: "right" }); y += 6; });
+  y += 4;
+
+  titulo("Vendas por dia");
+  if((j.porDia || []).length){
+    tabela([{ t: "Data", x: ml }, { t: "Pedidos", x: 90, a: "right" }, { t: "Total", x: dir, a: "right" }],
+      j.porDia.map(function(d){ return [d.data, d.qtd, brl(d.total)]; }));
+  } else { doc.text("Nenhuma venda no período.", ml, y); y += 10; }
+
+  titulo("Produtos vendidos e curva ABC");
+  if((j.produtos || []).length){
+    tabela([{ t: "Classe", x: ml }, { t: "Cód.", x: 32 }, { t: "Produto", x: 52, w: 70 }, { t: "Qtd", x: 140, a: "right" }, { t: "Receita", x: dir, a: "right" }],
+      j.produtos.map(function(p){ return [p.classe, p.codigo, p.nome, p.qtd, brl(p.receita)]; }));
+    fonte(false, 8);
+    doc.text("Curva ABC: A = produtos que somam até 80% da receita, B = até 95%, C = o restante.", ml, y); y += 8;
+    fonte(false, 10);
+  } else { doc.text("Nenhum produto vendido no período.", ml, y); y += 10; }
+
+  titulo("Estoque a repor");
+  if((j.repor || []).length){
+    tabela([{ t: "Cód.", x: ml }, { t: "Produto", x: 35, w: 70 }, { t: "Estoque", x: 125, a: "right" }, { t: "Mínimo", x: 150, a: "right" }, { t: "Cobertura (dias)", x: dir, a: "right" }],
+      j.repor.map(function(r){ return [r.codigo, r.nome, r.estoque, r.minimo, r.cobertura]; }));
+  } else { doc.text("Nenhum produto precisando de reposição.", ml, y); y += 10; }
+  return doc;
+}
+
+function gerarRelatorio(){
+  var senha = $("senhaLoja").value;
+  if(!URL_PLANILHA){ alert("Configure primeiro o link da planilha (URL_PLANILHA)."); return; }
+  if(!senha){ alert("Digite a senha da loja."); return; }
+  if(!(window.jspdf && window.jspdf.jsPDF)){ alert("Não consegui carregar o gerador de PDF. Confira a internet e tente de novo."); return; }
+  var periodo = $("relPeriodo").value;
+  fetch(URL_PLANILHA + "?acao=relatorio&senha=" + encodeURIComponent(senha) + "&periodo=" + encodeURIComponent(periodo), { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(!j || !j.ok){ alert("Senha incorreta ou relatório indisponível."); return; }
+      var doc = montarRelatorioPDF(j);
+      entregarPDF(doc, "relatorio-vendas-" + new Date().toISOString().slice(0, 10) + ".pdf");
+    })
+    .catch(function(){ alert("Não consegui buscar os dados da planilha agora."); });
 }
 
 /* ---------- início ---------- */
@@ -1440,6 +1865,13 @@ document.title = "Catálogo - " + LOJA;
 render();
 carregarEstadoLoja();
 carregarProdutosPlanilha(false);
+/* mantém o estoque disponível atualizado enquanto a página está aberta */
+setInterval(function(){
+  if(document.visibilityState === "visible" && $("mPedido").style.display !== "block"){ carregarProdutosPlanilha(false); }
+}, 60000);
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible" && $("mPedido").style.display !== "block"){ carregarProdutosPlanilha(false); }
+});
 </script>
 </body>
 </html>
