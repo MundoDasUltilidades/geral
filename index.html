@@ -113,6 +113,10 @@
 #gxPedidos .itens li{padding:3px 0;border-bottom:1px dashed var(--linha)}
 #gxPedidos .itens li:last-child{border-bottom:0}
 #gxPedidos .itens .q{display:inline-block;min-width:34px;font-weight:700}
+#gxPedidos .pgto{border-radius:8px;padding:8px;font-size:14px}
+#gxPedidos .pgto.aguarda{background:#fffbeb;border:1px solid #f59e0b;color:#78350f}
+#gxPedidos .pgto.pago{background:#f0fdf4;border:1px solid #86efac;color:#14532d}
+#gxPedidos .pgto.entrega-pg{background:var(--fundo);color:var(--suave)}
 #gxPedidos .end{background:var(--fundo);border-radius:8px;padding:8px;font-size:14px}
 #gxPedidos .valores{display:flex;justify-content:space-between;color:var(--suave);font-size:13px}
 #gxPedidos .valores b{color:var(--texto);font-size:16px}
@@ -454,9 +458,11 @@
         <div id="acoesFinais">
           <hr>
           <b>Confirme o pedido com a loja:</b><br>
-          <button class="gr" onclick="enviarWhats()">Enviar pelo WhatsApp</button>
-          <button class="cz" onclick="gerarPDF()">Gerar PDF</button>
-          <button class="cz" onclick="concluirPedido()">Concluir e limpar o carrinho</button>
+          <label style="display:flex;gap:8px;align-items:center;font-size:13px;color:#222;margin:6px 0">
+            <input type="checkbox" id="cGerarPdf" checked style="width:auto;margin:0"> Baixar também o PDF do pedido
+          </label>
+          <button class="gr" id="btnFinalizar" onclick="finalizarPedido()">Finalizar Pedido</button>
+          <div class="msg">Envia o pedido pelo WhatsApp da loja e depois limpa o carrinho.</div>
           <div id="msgPdf" class="msg"></div>
         </div>
         <hr>
@@ -778,6 +784,7 @@ function dadosPedido(){
   var pagamentoBase = rotulos[metodo];
   var pixId = "";
   if(metodo === "pix" && pixSessao && pixSessao.confirmado){ pixId = pixSessao.id; pagamentoBase += " - pago e confirmado"; }
+  if(metodo === "cartao" && cartaoSessao && cartaoSessao.confirmado){ pixId = cartaoSessao.ref; pagamentoBase += " - pago e confirmado"; }
   if(metodo === "dinheiro"){
     var troco = parseFloat($("cTroco").value);
     if(troco > totalFinal){ pagamentoBase += " (troco para " + brl(troco) + ")"; }
@@ -848,7 +855,12 @@ function concordo(){
   $("areaCartao").style.display = d.metodo === "cartao" ? "block" : "none";
   if(d.metodo === "pix"){
     if(PIX_AUTOMATICO && URL_PLANILHA){ iniciarPixAuto(d); }
-    else { mostrarPixComum(d, ""); }
+    else { pixSemAuto(d); }
+  }
+  if(d.metodo === "cartao"){
+    $("acoesFinais").style.display = "none"; /* só libera depois que o banco aprovar */
+    if(cartaoSessao && cartaoSessao.chave === d.totalFinal.toFixed(2) + "|" + d.tel && !cartaoSessao.falhou){ mostrarCartaoSessao(); }
+    else { $("msgCartao").textContent = ""; }
   }
 }
 
@@ -884,22 +896,6 @@ function mostrarQr(texto, base64Reserva){
   else { img.style.display = "none"; }
 }
 
-/* Pix comum (sem confirmação automática): a loja confere o pagamento */
-function mostrarPixComum(d, aviso){
-  $("pixQr").style.display = "none";
-  $("btnCopiarPix").style.display = "inline-block";
-  var codigo = gerarPixPayload(d.totalFinal);
-  if(codigo){
-    $("pixCodigo").style.display = "block";
-    $("pixCodigo").value = codigo;
-    mostrarQr(codigo, "");
-    $("msgPix").textContent = (aviso ? aviso + " " : "") + "No app do seu banco, escolha Pix > Pix Copia e Cola, cole o código e confira o valor de " + brl(d.totalFinal) + ". Depois toque em Enviar pelo WhatsApp.";
-  } else {
-    $("pixCodigo").style.display = "none";
-    $("msgPix").textContent = "O Pix ainda não está configurado na loja. Toque em Enviar pelo WhatsApp que a loja te passa a chave.";
-  }
-}
-
 /* Pix com confirmação automática */
 var pixSessao = null;
 var pixTimer = null;
@@ -926,6 +922,7 @@ function iniciarPixAuto(d){
     frete: brl(d.frete),
     total: brl(d.totalFinal),
     endereco: d.endereco,
+    metodo: d.metodo,
     itensJson: JSON.stringify(d.itensDados)
   });
   fetch(URL_PLANILHA, { method: "POST", body: corpo })
@@ -945,8 +942,11 @@ function iniciarPixAuto(d){
 }
 
 function pixSemAuto(d){
-  $("acoesFinais").style.display = "block";
-  mostrarPixComum(d, "A confirmação automática não está disponível agora, então a loja confere o pagamento.");
+  $("acoesFinais").style.display = "none";
+  $("pixCodigo").style.display = "none";
+  $("pixQr").style.display = "none";
+  $("btnCopiarPix").style.display = "none";
+  $("msgPix").textContent = "Não consegui gerar o Pix agora. Toque em Voltar e tente de novo, ou escolha pagar em dinheiro.";
 }
 
 function mostrarPixSessao(){
@@ -997,18 +997,19 @@ function pixConfirmadoTela(){
   $("pixQr").style.display = "none";
   $("pixCodigo").style.display = "none";
   $("btnCopiarPix").style.display = "none";
-  $("msgPix").innerHTML = "<b style='color:#16a34a'>Pagamento confirmado!</b> Seu pedido foi liberado. Já está registrado na loja: se quiser, envie também pelo WhatsApp.";
+  $("msgPix").innerHTML = "<b style='color:#16a34a'>Pagamento confirmado!</b> Seu pedido foi liberado. Já está registrado na loja. Toque em Finalizar Pedido para enviar pelo WhatsApp.";
   $("acoesFinais").style.display = "block";
 }
 
-function concluirPedido(){
+function concluirPedido(msg){
   pararPixPolling();
   pixSessao = null;
+  cartaoSessao = null;
   carrinho = {};
   fechar("mPedido");
   render();
   carregarProdutosPlanilha(false); /* traz o estoque já descontado */
-  alert("Obrigado pela compra!");
+  alert(msg || "Obrigado pela compra!");
 }
 
 function tlv(id, valor){
@@ -1053,31 +1054,100 @@ function copiarPix(){
   }
 }
 
-function linkCartao(url){
-  $("msgCartao").innerHTML = '<a href="' + esc(url) + '" target="_blank" rel="noopener">Toque aqui para abrir o pagamento com cartão</a><br>Depois de pagar, volte e toque em Enviar pelo WhatsApp.';
-}
-
-function cartaoFixo(w){
-  if(w){ try { w.close(); } catch(e){} }
-  if(LINK_MERCADO_PAGO){ linkCartao(LINK_MERCADO_PAGO); }
-  else { $("msgCartao").textContent = "O pagamento por cartão ainda não está configurado. Toque em Enviar pelo WhatsApp que a loja te manda o link."; }
-}
+/* Cartão com confirmação automática: o pedido nasce "Aguardando cartão" e o banco libera */
+var cartaoSessao = null;
 
 function pagarCartao(){
   var d = dadosPedido();
   if(!d) return;
-  if(!URL_PLANILHA){ cartaoFixo(null); return; }
-  var w = window.open("", "_blank");
+  if(!URL_PLANILHA){ $("msgCartao").textContent = "O pagamento com cartão não está disponível agora. Toque em Voltar e escolha dinheiro."; return; }
+  var chave = d.totalFinal.toFixed(2) + "|" + d.tel;
+  if(cartaoSessao && cartaoSessao.chave === chave && !cartaoSessao.falhou){
+    if(!cartaoSessao.confirmado){ window.open(cartaoSessao.link, "_blank"); }
+    mostrarCartaoSessao();
+    return;
+  }
+  pararPixPolling();
+  cartaoSessao = null;
+  var w = window.open("", "_blank"); /* abre já no toque, para o celular não bloquear */
   $("msgCartao").textContent = "Gerando o link de pagamento...";
-  fetch(URL_PLANILHA + "?acao=mp&valor=" + d.totalFinal.toFixed(2) + "&titulo=" + encodeURIComponent("Pedido " + LOJA), { cache: "no-store" })
+  var corpo = new URLSearchParams({
+    acao: "cartaocriar",
+    nome: d.nome,
+    telefone: d.tel,
+    pagamento: d.pagamento + (d.descontoPct ? " (desconto " + d.descontoPct + "%)" : ""),
+    itens: d.itens,
+    produtos: brl(d.subtotal),
+    desconto: brl(d.desconto),
+    frete: brl(d.frete),
+    total: brl(d.totalFinal),
+    endereco: d.endereco,
+    metodo: d.metodo,
+    itensJson: JSON.stringify(d.itensDados)
+  });
+  fetch(URL_PLANILHA, { method: "POST", body: corpo })
     .then(function(r){ return r.json(); })
     .then(function(j){
-      if(j && j.link){
-        if(w){ w.location.href = j.link; }
-        linkCartao(j.link);
-      } else { cartaoFixo(w); }
+      if(j && j.erro === "estoque"){
+        if(w) w.close();
+        $("msgCartao").textContent = "Sem estoque suficiente: " + textoFalta(j.itens) + ". Toque em Voltar e ajuste o carrinho.";
+        carregarProdutosPlanilha(false);
+      } else if(j && j.ref && j.link){
+        cartaoSessao = { chave: chave, ref: String(j.ref), link: String(j.link), confirmado: false, falhou: false };
+        if(w){ w.location.href = cartaoSessao.link; }
+        mostrarCartaoSessao();
+      } else {
+        if(w) w.close();
+        $("msgCartao").textContent = "Não consegui gerar o pagamento com cartão agora. Toque em Voltar e tente de novo, ou escolha pagar em dinheiro.";
+      }
     })
-    .catch(function(){ cartaoFixo(w); });
+    .catch(function(){
+      if(w) w.close();
+      $("msgCartao").textContent = "Não consegui gerar o pagamento com cartão agora. Toque em Voltar e tente de novo, ou escolha pagar em dinheiro.";
+    });
+}
+
+function mostrarCartaoSessao(){
+  if(cartaoSessao.confirmado){ cartaoConfirmadoTela(); return; }
+  $("msgCartao").innerHTML = '<a href="' + esc(cartaoSessao.link) + '" target="_blank" rel="noopener">Abrir o pagamento com cartão</a><br>Aguardando o banco confirmar. Assim que o pagamento for aprovado, o seu pedido é liberado sozinho. Pode deixar esta tela aberta.';
+  iniciarCartaoPolling();
+}
+
+function iniciarCartaoPolling(){
+  pararPixPolling();
+  var inicio = Date.now();
+  pixTimer = setInterval(function(){
+    if($("mPedido").style.display !== "block" || !cartaoSessao){ pararPixPolling(); return; }
+    if(Date.now() - inicio > 30 * 60 * 1000){
+      pararPixPolling();
+      $("msgCartao").textContent = "O tempo de espera acabou. Se você já pagou, fale com a loja pelo WhatsApp.";
+      return;
+    }
+    consultarCartao();
+  }, 5000);
+}
+
+function consultarCartao(){
+  var sessao = cartaoSessao;
+  if(!sessao) return;
+  fetch(URL_PLANILHA + "?acao=cartaostatus&ref=" + encodeURIComponent(sessao.ref), { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(cartaoSessao !== sessao) return;
+      if(j.status === "approved"){
+        sessao.confirmado = true;
+        pararPixPolling();
+        cartaoConfirmadoTela();
+      } else if(j.status === "rejected"){
+        $("msgCartao").innerHTML = '<a href="' + esc(sessao.link) + '" target="_blank" rel="noopener">Abrir o pagamento com cartão</a><br>O banco recusou o último pagamento. Você pode tentar outro cartão no mesmo link.';
+      }
+    })
+    .catch(function(){});
+}
+
+function cartaoConfirmadoTela(){
+  $("msgCartao").innerHTML = "<b style='color:#16a34a'>Pagamento confirmado!</b> Seu pedido foi liberado. Já está registrado na loja. Toque em Finalizar Pedido para enviar pelo WhatsApp.";
+  $("acoesFinais").style.display = "block";
 }
 
 function textoFrete(fr){ return fr === 0 ? "grátis" : brl(fr); }
@@ -1113,6 +1183,7 @@ function registrarNaPlanilha(d){
     frete: brl(d.frete),
     total: brl(d.totalFinal),
     endereco: d.endereco,
+    metodo: d.metodo,
     itensJson: JSON.stringify(d.itensDados)
   });
   return fetch(URL_PLANILHA, { method: "POST", body: corpo })
@@ -1137,20 +1208,46 @@ function urlWhats(d){
   return "https://wa.me/" + WHATSAPP.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);
 }
 
-function enviarWhats(){
+var finalizando = false;
+
+/* Finalizar Pedido: registra na loja, baixa o PDF (se marcado), abre o WhatsApp e limpa o carrinho */
+function finalizarPedido(){
+  if(finalizando) return;
   if(!numeroLojaOk()){
     alert("O número de WhatsApp da loja ainda não foi configurado no arquivo.");
     return;
   }
   var d = dadosPedido();
   if(!d) return;
+  if(d.metodo !== "dinheiro" && !d.pixId){
+    alert("O pagamento ainda não foi confirmado pelo banco. Assim que for aprovado, o pedido é liberado.");
+    return;
+  }
+  finalizando = true;
+  $("btnFinalizar").disabled = true;
+  $("msgPdf").textContent = "Finalizando o pedido...";
   var url = urlWhats(d);
-  var precisa = URL_PLANILHA && !d.pixId && !registrados[chavePedido(d)];
-  if(!precisa){ window.open(url, "_blank"); return; }
+  var ids = Object.keys(carrinho);
+  var querPdf = $("cGerarPdf").checked;
   var w = window.open("", "_blank"); /* abre já no toque, para o celular não bloquear */
+  var pdfOk = true;
+
   registrarNaPlanilha(d).then(function(j){
-    if(j && j.erro === "estoque"){ if(w) w.close(); avisoEstoque(j.itens); return; }
+    if(j && j.erro === "estoque"){ throw { estoque: j.itens }; }
+    if(j && j.erro){ throw {}; }
+    return querPdf ? gerarPDFArquivo(d, ids) : true;
+  }).then(function(ok){
+    pdfOk = ok;
     if(w){ w.location.href = url; } else { window.location.href = url; }
+    concluirPedido(pdfOk ? "" : "Pedido enviado pelo WhatsApp. Não consegui gerar o PDF agora.");
+  }).catch(function(e){
+    if(w) w.close();
+    if(e && e.estoque){ avisoEstoque(e.estoque); }
+    else { alert("Não consegui finalizar o pedido. Tente de novo."); }
+  }).then(function(){
+    finalizando = false;
+    $("btnFinalizar").disabled = false;
+    $("msgPdf").textContent = "";
   });
 }
 
@@ -1331,13 +1428,10 @@ function carregarFoto(url){
   });
 }
 
-function gerarPDF(){
-  var d = dadosPedido();
-  if(!d) return;
-  if(!(window.jspdf && window.jspdf.jsPDF)){ imprimirPedido(d); return; }
+function gerarPDFArquivo(d, ids){
+  if(!(window.jspdf && window.jspdf.jsPDF)){ return Promise.resolve(false); }
   $("msgPdf").textContent = "Gerando o PDF...";
-  var ids = Object.keys(carrinho);
-  Promise.all(ids.map(function(id){
+  return Promise.all(ids.map(function(id){
     var p = produtos.find(function(x){ return String(x.id) === String(id); });
     return carregarFoto(p ? p.foto : "");
   })).then(function(imgs){
@@ -1345,13 +1439,9 @@ function gerarPDF(){
     ids.forEach(function(id, i){ fotos[id] = imgs[i]; });
     var doc = montarPDF(d, fotos);
     var nomeArq = "pedido-" + limparTexto(d.nome).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".pdf";
-    entregarPDF(doc, nomeArq);
-    $("msgPdf").textContent = "";
-    fechar("mPedido");
-  }).catch(function(){
-    $("msgPdf").textContent = "";
-    imprimirPedido(d);
-  });
+    salvarBlob(doc.output("blob"), nomeArq);
+    return true;
+  }).catch(function(){ return false; });
 }
 
 /* ---------- área da loja ---------- */
@@ -1933,6 +2023,7 @@ var SITUACAO_CLIENTE = {
   "Novo": "Pedido recebido",
   "PAGO (Pix)": "Pagamento confirmado: pedido recebido",
   "Aguardando Pix": "Aguardando o pagamento do Pix",
+  "Aguardando cartão": "Aguardando a confirmação do pagamento",
   "Separando": "Estamos separando o seu pedido",
   "Pronto para entrega": "Pedido pronto, aguardando a entrega",
   "Saiu para entrega": "Saiu para entrega",
@@ -1963,7 +2054,7 @@ function consultarPedido(){
       if(!j.pedidos.length){ box.textContent = "Não encontrei pedidos com esse WhatsApp. Confira o número com DDD."; return; }
       box.innerHTML = j.pedidos.map(function(p){
         var ent = dataEntregaBonita(p.entrega);
-        return '<div class="cons"><b class="st">' + esc(SITUACAO_CLIENTE[p.status] || "Pedido recebido") + '</b>' +
+        return '<div class="cons"><b class="st">' + esc((p.pgto === "Aguardando pagamento" && p.status === "Novo") ? "Aguardando a confirmação do pagamento" : (SITUACAO_CLIENTE[p.status] || "Pedido recebido")) + '</b>' +
           'Pedido de ' + esc(p.data) + '<br>' + esc(p.qtd) + ' item(ns) - ' + brl(p.total) +
           (ent ? '<br>Entrega agendada: ' + esc(ent) : '') + '</div>';
       }).join("");
@@ -2217,7 +2308,7 @@ var ETAPAS = {
   entrega:    { rotulo: "Em entrega",     cor: "var(--c-entrega)" },
   entregue:   { rotulo: "Entregue",       cor: "var(--c-entregue)" },
   cancelado:  { rotulo: "Cancelado",      cor: "var(--c-cancelado)" },
-  aguardando: { rotulo: "Aguardando Pix", cor: "var(--c-aguardando)" }
+  aguardando: { rotulo: "Aguardando pagamento", cor: "var(--c-aguardando)" }
 };
 var STATUS_DA_ETAPA = { novo: "Novo", separando: "Separando", pronto: "Pronto para entrega", entrega: "Saiu para entrega", entregue: "Entregue", cancelado: "Pix cancelado" };
 var PROXIMO = {
@@ -2227,11 +2318,12 @@ var PROXIMO = {
   entrega:   ["Entregue", "Marcar como entregue"],
   cancelado: ["Novo", "Reabrir pedido"]
 };
-var CHIPS = [["novo","Para separar"],["separando","Separando"],["pronto","Prontos"],["entrega","Em entrega"],["agenda","Agenda"],["entregue","Entregues"],["aguardando","Aguardando Pix"],["cancelado","Cancelados"],["todos","Todos"]];
+var CHIPS = [["aguardando","Aguardando pagamento"],["novo","Para separar"],["separando","Separando"],["pronto","Prontos"],["entrega","Em entrega"],["agenda","Agenda"],["entregue","Entregues"],["cancelado","Cancelados"],["todos","Todos"]];
 
 function etapaDe(status){
   switch(status){
-    case "Aguardando Pix": return "aguardando";
+    case "Aguardando Pix":
+    case "Aguardando cartão": return "aguardando";
     case "Separando": return "separando";
     case "Pronto para entrega": return "pronto";
     case "Saiu para entrega": return "entrega";
@@ -2240,9 +2332,20 @@ function etapaDe(status){
     default: return "novo"; /* Novo e PAGO (Pix) */
   }
 }
+/* Pedido que ainda espera o pagamento não vai para a separação: fica em "Aguardando pagamento" */
+function aguardaPgto(p){ return p.pgto === "Aguardando pagamento"; }
+function pendenteBanco(p){ return p.status === "Aguardando Pix" || p.status === "Aguardando cartão"; }
+function etapaPedido(p){
+  var e = etapaDe(p.status);
+  return (e === "novo" && aguardaPgto(p)) ? "aguardando" : e;
+}
 function rotuloStatus(p){
+  if(p.status === "Aguardando Pix") return "Aguardando Pix";
+  if(p.status === "Aguardando cartão") return "Aguardando cartão";
+  var et = etapaPedido(p);
+  if(et === "aguardando") return "Aguardando pagamento";
   if(p.status === "PAGO (Pix)") return "Novo (Pix pago)";
-  return ETAPAS[etapaDe(p.status)].rotulo;
+  return ETAPAS[et].rotulo;
 }
 
 /* utilidades */
@@ -2382,19 +2485,30 @@ function lerAvisados(){
 function avisarNovos(){
   var antes = lerAvisados();
   var conjunto = antes || [];
-  var novos = [];
+  var liberados = [], aguardando = [];
   pedidos.forEach(function(p){
-    if(etapaDe(p.status) !== "novo") return;
-    var k = chave(p);
-    if(conjunto.indexOf(k) === -1){ conjunto.push(k); if(antes !== null) novos.push(p); }
+    var et = etapaPedido(p), k = chave(p);
+    if(et === "novo"){
+      if(conjunto.indexOf(k) === -1){ conjunto.push(k); if(antes !== null) liberados.push(p); }
+    } else if(et === "aguardando" && !pendenteBanco(p)){
+      var ka = "a:" + k;
+      if(conjunto.indexOf(ka) === -1){ conjunto.push(ka); if(antes !== null) aguardando.push(p); }
+    }
   });
   gravarLS(LS.avisados, JSON.stringify(conjunto.slice(-300)));
-  if(novos.length) alertarNovos(novos);
+  if(liberados.length) alertarNovos(liberados, "liberado");
+  else if(aguardando.length) alertarNovos(aguardando, "aguardando");
 }
-function alertarNovos(novos){
+function alertarNovos(novos, tipo){
   tocarSom();
   var resumo = novos.map(function(p){ return p.nome + " (" + brl(p.total) + ")"; }).join(", ");
-  var titulo = novos.length === 1 ? "Novo pedido para separar" : novos.length + " novos pedidos para separar";
+  var titulo;
+  if(tipo === "aguardando"){
+    titulo = novos.length === 1 ? "Novo pedido aguardando pagamento" : novos.length + " novos pedidos aguardando pagamento";
+    resumo += ". Confira no banco para liberar a separação";
+  } else {
+    titulo = novos.length === 1 ? "Novo pedido para separar" : novos.length + " novos pedidos para separar";
+  }
   $("gpAvisoTexto").textContent = titulo + ": " + resumo;
   $("gpAviso").classList.remove("oculto");
   if("Notification" in window && Notification.permission === "granted"){
@@ -2420,7 +2534,7 @@ function visiveis(){
   } else if(f === "todos"){
     lista.sort(function(a, b){ return b.ts - a.ts; });
   } else {
-    lista = lista.filter(function(p){ return etapaDe(p.status) === f; });
+    lista = lista.filter(function(p){ return etapaPedido(p) === f; });
     var antigoPrimeiro = (f === "novo" || f === "separando" || f === "pronto" || f === "entrega");
     lista.sort(function(a, b){ return antigoPrimeiro ? a.ts - b.ts : b.ts - a.ts; });
   }
@@ -2431,7 +2545,7 @@ function contar(f){
   if(f === "agenda"){
     return pedidos.filter(function(p){ var et = etapaDe(p.status); return lerEntrega(p.entrega) && et !== "entregue" && et !== "cancelado" && et !== "aguardando"; }).length;
   }
-  return pedidos.filter(function(p){ return etapaDe(p.status) === f; }).length;
+  return pedidos.filter(function(p){ return etapaPedido(p) === f; }).length;
 }
 function desenharChips(){
   $("gpChips").innerHTML = CHIPS.map(function(c){
@@ -2440,8 +2554,21 @@ function desenharChips(){
   }).join("");
 }
 
+function avisoPagamento(p, et, aguardaPg){
+  if(aguardaPg){
+    return '<div class="pgto aguarda"><b>Aguardando pagamento.</b> Confira se ' + brl(p.total) + ' entrou aprovado no banco. A separação só é liberada depois de confirmar.</div>';
+  }
+  if(p.pgto === "Pago"){
+    return '<div class="pgto pago"><b>Pagamento confirmado</b>' + (p.pgtoEm ? " em " + h(p.pgtoEm) : "") +
+      (et === "novo" ? ' <button data-a="desfazerpgto" style="padding:3px 8px;font-size:12px;margin-left:6px" class="neutro">Desfazer</button>' : "") + '</div>';
+  }
+  if(p.pgto === "Pagar na entrega"){
+    return '<div class="pgto entrega-pg">Pagamento na entrega: receba ' + brl(p.total) + ' ao entregar.</div>';
+  }
+  return "";
+}
 function cartao(p){
-  var et = etapaDe(p.status), info = ETAPAS[et];
+  var et = etapaPedido(p), info = ETAPAS[et];
   var itens = (p.itens && p.itens.length)
     ? p.itens.map(function(i){ return '<li><span class="q">' + h(i.qtd) + '×</span>' + h(i.nome) + (i.codigo ? ' <small style="color:var(--suave)">' + h(i.codigo) + '</small>' : '') + '</li>'; }).join("")
     : '<li>' + h(p.resumo) + '</li>';
@@ -2454,14 +2581,16 @@ function cartao(p){
       else if(mesmoDia(e.data, agora)){ classeEnt = "hoje"; txtEnt += " (hoje)"; }
     }
   }
-  var bloqueado = et === "aguardando";
+  var bloqueado = pendenteBanco(p);                          /* Pix e cartão: o banco confirma sozinho */
+  var aguardaPg = et === "aguardando" && !bloqueado;         /* esperando você conferir o pagamento no banco */
   var acoes = "";
+  if(aguardaPg){ acoes += '<button class="principal verde" data-a="pagar">Confirmar pagamento recebido</button>'; }
   if(PROXIMO[et]){ acoes += '<button class="principal ' + (et === "entrega" ? "verde" : "") + '" data-a="proximo" data-s="' + h(PROXIMO[et][0]) + '">' + h(PROXIMO[et][1]) + '</button>'; }
   acoes += '<button class="neutro" data-a="whats">WhatsApp</button>';
   if(!bloqueado && et !== "cancelado" && et !== "entregue"){ acoes += '<button class="verm" data-a="cancelar">Cancelar</button>'; }
 
   var opcoes = Object.keys(STATUS_DA_ETAPA).map(function(k){
-    return '<option value="' + h(STATUS_DA_ETAPA[k]) + '"' + (k === et ? " selected" : "") + '>' + h(ETAPAS[k].rotulo) + '</option>';
+    return '<option value="' + h(STATUS_DA_ETAPA[k]) + '"' + (k === etapaDe(p.status) ? " selected" : "") + '>' + h(ETAPAS[k].rotulo) + '</option>';
   }).join("");
 
   return '<article class="card" style="--cor:' + info.cor + '" data-k="' + h(chave(p)) + '">' +
@@ -2469,7 +2598,8 @@ function cartao(p){
     '<ul class="itens">' + itens + '</ul>' +
     '<div class="end"><b>Entregar em:</b> ' + (p.endereco ? h(p.endereco) : "endereço não informado") + '</div>' +
     '<div class="valores"><span>Frete ' + brl(p.frete) + (p.desconto ? " - desconto " + brl(p.desconto) : "") + '</span><b>' + brl(p.total) + '</b></div>' +
-    (bloqueado ? '<div class="valores">O Pix ainda não foi pago. O pedido libera sozinho quando o pagamento for confirmado.</div>' :
+    avisoPagamento(p, et, aguardaPg) +
+    (bloqueado ? '<div class="valores">O banco ainda não confirmou o pagamento. O pedido libera sozinho quando for aprovado.</div>' :
     '<div class="entrega"><div class="rotulo">Entrega agendada</div><div class="atual ' + classeEnt + '">' + h(txtEnt) + '</div>' +
       '<div class="campos"><input type="date" class="dia" value="' + (e ? e.dia : "") + '" aria-label="Dia da entrega"><input type="time" class="hora" value="' + (e ? e.hora : "") + '" aria-label="Hora da entrega"><button data-a="agendar">Salvar agenda</button></div></div>' +
     '<input class="obs" type="text" maxlength="300" placeholder="Observação (endereço, recado, troco...)" value="' + h(p.obs) + '">') +
@@ -2497,9 +2627,14 @@ function salvar(p, mudancas, msgOk){
       if(mudancas.status !== undefined) p.status = mudancas.status;
       if(mudancas.entrega !== undefined) p.entrega = mudancas.entrega;
       if(mudancas.obs !== undefined) p.obs = mudancas.obs;
+      if(mudancas.pgto !== undefined){
+        p.pgto = mudancas.pgto;
+        var agora = new Date();
+        p.pgtoEm = mudancas.pgto === "Pago" ? agora.toLocaleDateString("pt-BR") + " " + agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "";
+      }
       if(msgOk) toast(msgOk);
     } else {
-      var motivo = { senha: "Senha incorreta.", mudou: "O pedido mudou na planilha. Atualizei a lista.", aguardando: "Pix ainda aguardando pagamento: não dá para mudar.", status: "Status não permitido.", linha: "Pedido não encontrado." }[j && j.erro];
+      var motivo = { senha: "Senha incorreta.", mudou: "O pedido mudou na planilha. Atualizei a lista.", aguardando: "Pix ainda aguardando pagamento: não dá para mudar.", status: "Status não permitido.", linha: "Pedido não encontrado.", pagamento: "O pagamento ainda não foi confirmado. Confirme no banco antes de separar.", pgto: "Esse pedido não permite mudar o pagamento.", pgtoetapa: "O pagamento só pode voltar a aguardando antes de começar a separar." }[j && j.erro];
       toast(motivo || "Não consegui salvar. Tente de novo.");
       carregar();
     }
@@ -2508,12 +2643,13 @@ function salvar(p, mudancas, msgOk){
 }
 
 function textoWhats(p){
-  var e = lerEntrega(p.entrega), et = etapaDe(p.status);
+  var e = lerEntrega(p.entrega), et = etapaPedido(p);
   var t = "Olá, " + String(p.nome).split(" ")[0] + "! Aqui é da MULTI COISAS. ";
   if(et === "entregue") t += "Seu pedido foi entregue. Obrigado pela compra!";
   else if(et === "entrega") t += "Seu pedido saiu para entrega.";
   else if(et === "pronto") t += "Seu pedido está separado e pronto para entrega.";
   else if(et === "separando") t += "Estamos separando o seu pedido.";
+  else if(et === "aguardando") t += "Recebemos o seu pedido e estamos aguardando a confirmação do pagamento.";
   else t += "Recebemos o seu pedido.";
   if(e && et !== "entregue") t += " Entrega agendada para " + textoEntrega(e) + ".";
   return t;
@@ -2531,6 +2667,12 @@ $("gpLista").addEventListener("click", function(ev){
   if(!p) return;
   var a = b.dataset.a;
   if(a === "proximo"){ salvar(p, { status: b.dataset.s }, "Pedido de " + p.nome + ": " + (ETAPAS[etapaDe(b.dataset.s)].rotulo).toLowerCase()); }
+  else if(a === "pagar"){
+    if(confirm("Confirmar que o pagamento de " + p.nome + " (" + brl(p.total) + ") já foi aprovado no banco?\n\nA separação do pedido será liberada.")){
+      salvar(p, { pgto: "Pago" }, "Pagamento confirmado. Pedido liberado para separar.");
+    }
+  }
+  else if(a === "desfazerpgto"){ salvar(p, { pgto: "Aguardando pagamento" }, "Voltou para aguardando pagamento."); }
   else if(a === "cancelar"){ if(confirm("Cancelar o pedido de " + p.nome + "? O estoque não volta sozinho.")){ salvar(p, { status: "Pix cancelado" }, "Pedido cancelado."); } }
   else if(a === "whats"){ window.open(linkWhats(p), "_blank"); }
   else if(a === "agendar"){
@@ -2543,7 +2685,14 @@ $("gpLista").addEventListener("change", function(ev){
   var el = ev.target, card = el.closest(".card"), p = card && achar(card.dataset.k);
   if(!p) return;
   if(el.classList.contains("obs")){ salvar(p, { obs: el.value }, "Observação salva."); }
-  else if(el.dataset.a === "status"){ salvar(p, { status: el.value }, "Status corrigido."); }
+  else if(el.dataset.a === "status"){
+    if(aguardaPgto(p) && el.value !== "Novo" && el.value !== "Pix cancelado"){
+      toast("Confirme o pagamento no banco antes de separar.");
+      desenharLista();
+      return;
+    }
+    salvar(p, { status: el.value }, "Status corrigido.");
+  }
 });
 $("gpLista").addEventListener("focusout", function(){
   setTimeout(function(){ if(pendenteRender && !editando()){ desenharLista(); } }, 150);
